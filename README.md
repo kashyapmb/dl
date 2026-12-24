@@ -16,4 +16,4 @@ Upload only this folder. The course PDFs and exercises are for private use and m
 
 After a change, open `index.html` and look at the page you changed.
 
-Third-party files: KaTeX (MIT) and the Atkinson Hyperlegible font (OFL). Their licences are in `vendor/`.
+Third-party files: KaTeX (MIT) and the Figtree font (OFL). Their licences are in `vendor/`.

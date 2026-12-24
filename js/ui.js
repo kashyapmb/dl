@@ -15,6 +15,24 @@
   UI.h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
   UI.s = (tag, attrs, ...kids) => fill(document.createElementNS(SVG, tag), attrs, kids);
   UI.svg = (w, h, label, ...kids) => UI.s('svg', { viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label }, ...kids);
+  /* One icon family: 24 x 24, same line width (set in CSS) */
+  const ICONS = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    cross: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
+    next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    prev: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    slides: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M12 16v3.5M8.5 19.5h7"/>',
+    easy: '<path d="M9 17.5h6M10 20.5h4M8.6 14.5a6 6 0 1 1 6.8 0c-.6.5-.9 1-.9 1.7V17h-5v-.8c0-.7-.3-1.2-.9-1.7Z"/>',
+    trap: '<path d="M12 4.5 3.5 19h17L12 4.5ZM12 10v4M12 16.6v.1"/>',
+    keep: '<path d="M7 4.5h10V20l-5-3.8L7 20Z"/>',
+    example: '<path d="m4.5 19.5 1-4L16 5l3 3L8.500 18.500ZM13.8 7.200l3 3"/>',
+    play: '<path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  };
+  UI.icon = (name) => { const node = UI.s('svg', { viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' }); node.innerHTML = ICONS[name]; return node; };
   UI.fmt = (x, d = 2) => { const t = Number(x).toFixed(d); return Number(t) === 0 ? (0).toFixed(d) : t.replace('-', '−'); };
   UI.css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -28,9 +46,11 @@
   let uid = 0;
   UI.slider = (label, { min, max, step, value, fmt = (v) => UI.fmt(v, step < 0.1 ? 2 : step < 1 ? 1 : 0) }, onchange) => {
     const id = 'c' + (++uid), out = UI.h('output', { for: id }, fmt(value));
-    const input = UI.h('input', { type: 'range', id, min, max, step, value, oninput: () => { out.textContent = fmt(+input.value); onchange(+input.value); } });
+    const input = UI.h('input', { type: 'range', id, min, max, step, value, oninput: () => { paint(); onchange(+input.value); } });
+    const paint = () => { out.textContent = fmt(+input.value); input.style.setProperty('--p', `${((input.value - min) / (max - min)) * 100}%`); };
     const row = UI.h('div', { class: 'ctl' }, UI.h('label', { for: id }, label), input, out);
-    row.set = (v) => { input.value = v; out.textContent = fmt(+input.value); };
+    row.set = (v) => { input.value = v; paint(); };
+    paint();
     return row;
   };
   UI.select = (label, options, value, onchange) => {
@@ -101,7 +121,7 @@
       dot: (a, b, cls, r = 5) => layer.append(UI.s('circle', { cx: X(a), cy: Y(b), r, class: 'pt ' + cls })) };
   };
 
-  UI.frame = (root, title, ...kids) => fill(root, {}, [UI.h('figcaption', {}, title), ...kids]);
+  UI.frame = (root, title, ...kids) => fill(root, {}, [UI.h('figcaption', {}, UI.icon('play'), title), ...kids]);
   UI.legend = (...items) => UI.h('p', { class: 'legend' }, items.map(([cls, text]) => UI.h('span', { class: 'key-' + cls }, text)));
   UI.stats = (pairs) => UI.h('dl', { class: 'stats' }, pairs.map(([k, v, cls]) => UI.h('div', { class: cls || null }, UI.h('dt', {}, k), UI.h('dd', {}, v))));
   UI.say = () => UI.h('p', { class: 'say', 'aria-live': 'polite' });

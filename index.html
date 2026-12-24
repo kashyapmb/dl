@@ -5,23 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Learning, Step by Step</title>
 <meta name="description" content="Learn deep learning in simple English, with worked examples, interactive animations and exam practice.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M7 9 25 16 7 23' fill='none' stroke='%231d5fb8' stroke-width='3'/><circle cx='7' cy='9' r='5' fill='%231d5fb8'/><circle cx='7' cy='23' r='5' fill='%231d5fb8'/><circle cx='25' cy='16' r='5' fill='%23bd4b00'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d2c5a'/><path d='M8 9 24 16 8 23' fill='none' stroke='%238cbcff' stroke-width='2.5'/><circle cx='8' cy='9' r='4' fill='%238cbcff'/><circle cx='8' cy='23' r='4' fill='%238cbcff'/><circle cx='24' cy='16' r='4.500' fill='%23ffa269'/></svg>">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/widgets.css">
-<script>try{const t=localStorage.getItem('dl.theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
+<script>{let t;try{t=JSON.parse(localStorage.getItem('dl.theme'))}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <button id="menu" class="btn quiet" aria-expanded="false" aria-controls="nav">Lectures</button>
-  <a class="brand" href="#/">Deep Learning, Step by Step</a>
-  <nav class="tools" aria-label="Exam tools">
-    <a href="#/review">Quiz mix</a>
-    <a href="#/exam">Mock exam</a>
-    <a href="#/formulas">Formulas</a>
-  </nav>
-  <button id="theme" class="btn quiet">Dark</button>
+  <div class="bar-in">
+    <button id="menu" class="btn icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav"></button>
+    <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0d2c5a"/><path d="M8 9 24 16 8 23" fill="none" stroke="#8cbcff" stroke-width="2.5"/><circle cx="8" cy="9" r="4" fill="#8cbcff"/><circle cx="8" cy="23" r="4" fill="#8cbcff"/><circle cx="24" cy="16" r="4.500" fill="#ffa269"/></svg>Deep Learning, Step by Step</a>
+    <nav class="tools" aria-label="Exam tools"></nav>
+    <button id="theme" class="btn icon-btn"></button>
+  </div>
 </header>
 <div class="shell">
   <nav id="nav" class="side" aria-label="Lectures"></nav>

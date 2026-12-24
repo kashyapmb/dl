@@ -1,6 +1,6 @@
 /* Multiple-choice questions, the mixed review and the timed mock exam */
 (function (DL) {
-  const { h, store, button } = DL.ui, Q = DL.quiz = {};
+  const { h, store, button, icon } = DL.ui, Q = DL.quiz = {};
   const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const keyOf = (id, i) => `${id}:${i}`;
 
@@ -14,12 +14,12 @@
   const question = ({ key, item, lesson }, n, onanswer, showSource) => {
     const why = h('p', { class: 'why', 'aria-live': 'polite' });
     const choices = shuffle(item.o.map((text, i) => ({ text, right: i === 0 })));
-    const buttons = choices.map((c) => h('button', { type: 'button', class: 'opt', onclick: () => {
-      buttons.forEach((b, i) => { b.disabled = true; if (choices[i].right) { b.classList.add('right'); b.append(h('span', { class: 'mark' }, '✓ Correct')); } else if (choices[i] === c) { b.classList.add('wrong'); b.append(h('span', { class: 'mark' }, '✗ Your answer')); } });
+    const buttons = choices.map((c, place) => h('button', { type: 'button', class: 'opt', onclick: () => {
+      buttons.forEach((b, i) => { b.disabled = true; if (choices[i].right) { b.classList.add('right'); b.append(h('span', { class: 'mark' }, icon('check'), 'Correct')); } else if (choices[i] === c) { b.classList.add('wrong'); b.append(h('span', { class: 'mark' }, icon('cross'), 'Your answer')); } });
       why.innerHTML = `<b>${c.right ? 'Right.' : 'Not quite.'}</b> ${item.why}`;
       if (showSource) why.append(' ', h('a', { href: '#/l/' + lesson.id }, `Read lecture ${lesson.id}`));
       DL.renderMath(why); remember(key, c.right); onanswer(c.right);
-    } }, h('span', { html: c.text })));
+    } }, h('span', { class: 'letter', 'aria-hidden': 'true' }, 'ABCD'[place]), h('span', { html: c.text })));
     return h('fieldset', { class: 'q' }, h('legend', { html: `${n}. ${item.q}` }), buttons, why);
   };
 
@@ -65,7 +65,7 @@
       h('p', {}, 'Write your answers on paper, as in the real exam. Prepare your own three pages of notes and use only those. Open a solution when you have finished, then give yourself points honestly.'),
       h('p', { class: 'meta' }, 'These are practice questions written for this site. They are not from a real exam, and the real exam can look different.'),
       h('div', { class: 'clock' }, time, start, sum, note),
-      tasks.map((t, i) => h('section', { class: 'task' }, h('h2', { style: 'margin-top:0' }, `${i + 1}. ${t.title} (${t.points} points)`), h('div', { html: t.q }), h('details', {}, h('summary', {}, 'Show solution'), h('div', { html: t.a }),
+      tasks.map((t, i) => h('section', { class: 'task' }, h('h2', {}, `${i + 1}. ${t.title} (${t.points} points)`), h('div', { html: t.q }), h('details', {}, h('summary', {}, 'Show solution'), h('div', { html: t.a }),
         h('div', { class: 'points' }, h('label', { for: 'pt' + i }, 'My points'), h('input', { id: 'pt' + i, type: 'number', min: 0, max: t.points, step: 0.5, oninput: (e) => { given[i] = Math.max(0, Math.min(t.points, +e.target.value || 0)); score(); } }), `of ${t.points}`)))));
   };
 })(globalThis.DL);

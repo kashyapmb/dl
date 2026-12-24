@@ -10,7 +10,11 @@ $$f'(x) = \lim_{h\to 0}\frac{f(x+h)-f(x)}{h}$$
 $$\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h \;\longrightarrow\; 2x$$
 <p>At $x = 3$ the slope is 6. If you go 0.01 to the right, $f$ grows by about 0.06.</p></div>
 <figure class="widget" data-widget="tangent"></figure>
-<p>A function is <b>continuous</b> if its graph has no jumps. The step function (0 for negative $x$, 1 otherwise) jumps at 0, so it is not continuous there. Every differentiable function is continuous.</p>
+<h3>Continuous: no jumps</h3>
+<p>A function is <b>continuous</b> if you can draw it without lifting the pen. In maths words: when $x$ comes closer to a point $\bar x$, then $f(x)$ comes closer to $f(\bar x)$.</p>
+$$\lim_{x\to\bar x} f(x) = f(\bar x)$$
+<div class="box"><b>Example: the step function</b><p>$f(x) = 0$ for negative $x$, and $f(x) = 1$ for $x \ge 0$. Come to 0 from the left: the values are $0, 0, 0, \dots$, so the limit is 0. But $f(0) = 1$. The two do not agree: there is a <b>jump</b>, and $f$ is not continuous at 0.</p></div>
+<p>Every differentiable function is continuous. The opposite is not true: $|x|$ is continuous, but it has a corner at 0, so there is no single slope there.</p>
 
 <h2>Rules for derivatives</h2>
 <div class="table"><table>
@@ -25,6 +29,7 @@ $$\frac{(x+h)^2 - x^2}{h} = \frac{2xh + h^2}{h} = 2x + h \;\longrightarrow\; 2x$
 <h3>The chain rule is the most important one</h3>
 <p>A neural network is a function inside a function inside a function. The chain rule tells you how to go through them: <b>outer slope times inner slope</b>. Backpropagation is only the chain rule, used many times.</p>
 <div class="box easy"><b>In plain words</b><p>You turn gear A. It moves gear B 3 times as fast. B moves gear C 2 times as fast. So C moves $3 \cdot 2 = 6$ times as fast as A. You multiply the effects.</p></div>
+<figure class="widget" data-widget="chain"></figure>
 <div class="box"><b>Worked example</b><p>$f(x) = (3x+1)^2$. The outer function is $u^2$ with slope $2u$. The inner function is $3x+1$ with slope 3.</p>$$f'(x) = 2(3x+1)\cdot 3 = 18x + 6$$</div>
 <div class="box"><b>Three more, from easy to hard</b>
 <p><b>1.</b> $f(x) = e^{-x^2}$. Outer $e^u$, inner $-x^2$ with slope $-2x$: $\;f'(x) = -2x\,e^{-x^2}$.</p>
@@ -36,6 +41,10 @@ $$\sigma(x) = \frac{1}{1+e^{-x}} \;\Rightarrow\; \sigma'(x) = \sigma(x)\,(1-\sig
 <p>Write $\sigma(x) = (1+e^{-x})^{-1}$ and use the chain rule:</p>
 $$\sigma'(x) = -(1+e^{-x})^{-2}\cdot(-e^{-x}) = \frac{e^{-x}}{(1+e^{-x})^2} = \frac{1}{1+e^{-x}}\cdot\frac{e^{-x}}{1+e^{-x}}$$
 <p>The second fraction is $1-\sigma(x)$, because $1 - \frac{1}{1+e^{-x}} = \frac{e^{-x}}{1+e^{-x}}$.</p></details>
+<details><summary>Show me why the tanh derivative is true</summary>
+<p>$\tanh(x) = \frac{e^x-e^{-x}}{e^x+e^{-x}}$. Call the top $u$ and the bottom $v$. Their derivatives are swapped: $u' = e^x+e^{-x} = v$ and $v' = e^x-e^{-x} = u$. Now use the quotient rule:</p>
+$$\tanh'(x) = \frac{u'v-uv'}{v^2} = \frac{v^2-u^2}{v^2} = 1-\left(\frac uv\right)^2 = 1-\tanh(x)^2$$</details>
+<p>Both curves look like a lying S. $\sigma$ goes from 0 to 1 with $\sigma(0) = 0.5$ and its steepest slope is 0.25. $\tanh$ goes from −1 to 1 with $\tanh(0) = 0$ and its steepest slope is 1. You may have to <b>draw</b> them in the exam.</p>
 
 <h2>Many inputs: partial derivatives and the gradient</h2>
 <p>A loss depends on many weights. A <b>partial derivative</b> $\frac{\partial f}{\partial x_1}$ asks: what happens if I change only $x_1$ and keep all the others fixed? Treat the other variables like normal numbers.</p>
@@ -71,6 +80,7 @@ $$H = \begin{pmatrix}\frac{\partial^2f}{\partial x_1^2} & \frac{\partial^2f}{\pa
 <tr><td>indefinite</td><td>positive and negative</td><td>saddle point</td></tr>
 </table></div>
 <div class="box"><b>Worked example: a saddle point</b><p>$f(x_1,x_2) = x_1^2 - x_2^2$. The gradient $(2x_1, -2x_2)^T$ is 0 at $(0,0)$. The Hessian has the eigenvalues 2 and −2: one positive, one negative. So it is a saddle point: up in one direction, down in the other, like a horse saddle.</p></div>
+<figure class="widget" data-widget="surface"></figure>
 <div class="box"><b>Worked example with three variables</b>
 <p>$f(x) = x_1^2 + x_1x_2 + x_2^2 + x_3^2 - 3x_1 - 2x_3$</p>
 <p><b>1. Gradient:</b> $\nabla f = (2x_1+x_2-3,\;\; x_1+2x_2,\;\; 2x_3-2)^T$</p>
@@ -96,6 +106,24 @@ $$f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda) f(x_2), \quad
 <li>Test with one variable: if $f''(x) \ge 0$ everywhere, $f$ is convex. If $f''(x) > 0$ everywhere, it is strictly convex.</li>
 <li>With many variables: if the Hessian is positive semidefinite everywhere, $f$ is convex.</li>
 </ul>
+<h3>How to prove that a function is convex (or not)</h3>
+<p><b>To show "not convex", one example is enough.</b> Take $\sin(x)$ with $x_1 = 0$, $x_2 = \pi$, $\lambda = 0.5$. The graph in the middle is $\sin(\frac\pi2) = 1$. The connecting line is at $0.5\cdot0 + 0.5\cdot0 = 0$. The line is <i>below</i> the graph, so $\sin$ is not convex.</p>
+<p><b>To show "convex", use a rule.</b> If $f$ and $g$ are convex, these are convex, too:</p>
+<div class="table"><table>
+<tr><th>Rule</th><th>Example</th></tr>
+<tr><td>the maximum $\max(f,g)$</td><td>$|x| = \max(x,-x)$ and $\text{ReLU}(x) = \max(0,x)$</td></tr>
+<tr><td>the sum $f+g$</td><td>$x^2 + e^x$; a loss that adds up over all samples</td></tr>
+<tr><td>$f(h(x))$, if the inner $h$ is linear or affine-linear</td><td>$e^{2x+1}$; the loss of logistic regression with $z=\theta^Tx$ inside</td></tr>
+</table></div>
+<details><summary>Show me the three proofs</summary>
+<p>Write $m = \lambda x_1+(1-\lambda)x_2$ for the point in between.</p>
+<p><b>Maximum.</b> Let $h = \max(f,g)$. At $m$, $h$ is equal to $f$ or to $g$. If it is $f$: $h(m) = f(m) \le \lambda f(x_1)+(1-\lambda)f(x_2) \le \lambda h(x_1)+(1-\lambda)h(x_2)$. The first step uses that $f$ is convex, the second that $f \le h$ everywhere. For $g$ it is the same.</p>
+<p><b>Sum.</b> $(f+g)(m) = f(m)+g(m)$. Use the convexity of both and sort the terms: $\le \lambda (f+g)(x_1) + (1-\lambda)(f+g)(x_2)$.</p>
+<p><b>Linear inside.</b> Because $h$ is linear, $h(m) = \lambda h(x_1)+(1-\lambda)h(x_2)$. Then $f(h(m)) \le \lambda f(h(x_1)) + (1-\lambda)f(h(x_2))$, because $f$ is convex.</p></details>
+<details><summary>Proof: a strictly convex function has at most one minimum</summary>
+<p>Suppose there are two different minima $a \ne b$. For a convex function, both are global, so $f(a) = f(b)$. Go to a point between them. Strict convexity says</p>
+$$f(\lambda a+(1-\lambda)b) < \lambda f(a)+(1-\lambda)f(b) = f(a)$$
+<p>So there is a point that is lower than the global minimum. That is impossible, so there cannot be two minima.</p></details>
 <div class="box trap"><b>Common mistake</b><p>"Strictly convex means there is a minimum." No! It means there is <b>at most one</b>. $e^x$ is strictly convex but has no minimum: it only gets closer and closer to 0.</p></div>
 <p>The loss of linear, logistic and softmax regression is convex. The loss of a deep network is <b>not</b> convex. That is why training is harder there.</p>
 
@@ -105,13 +133,16 @@ $$f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda) f(x_2), \quad
 <p>$A = \begin{pmatrix}1&2\\3&4\end{pmatrix}$ and $B = \begin{pmatrix}0&-1\\2&1\end{pmatrix}$:</p>
 $$A+B = \begin{pmatrix}1&1\\5&5\end{pmatrix},\;\; 2A = \begin{pmatrix}2&4\\6&8\end{pmatrix},\;\; A^T = \begin{pmatrix}1&3\\2&4\end{pmatrix}$$
 <p>You can only add matrices of the same shape. Rules: $A+B = B+A$, $\;c(A+B) = cA + cB$, $\;(A+B)^T = A^T + B^T$, $\;(A^T)^T = A$.</p></div>
-<p><b>Multiplication:</b> each number of the result is one row of the left matrix times one column of the right matrix.</p>
+<details><summary>Good to know: the adjoint matrix (complex numbers)</summary><p>If a matrix contains complex numbers ($j$ is the imaginary unit), you often need the <b>conjugate transpose</b> $A^* = \overline{A}^T$: change the sign of every imaginary part, then swap rows and columns.</p>
+$$A = \begin{pmatrix}1+2j&3\\4j&5\end{pmatrix} \;\Rightarrow\; A^* = \begin{pmatrix}1-2j&-4j\\3&5\end{pmatrix}$$
+<p>If $A^* = A$, the matrix is called <b>(self-)adjoint</b>. For real matrices this is the same as symmetric.</p></details>
+<p><b>Multiplication:</b> each number of the result is one row of the left matrix times one column of the right matrix. As a formula: $c_{ij} = \sum_k a_{ik}\,b_{kj}$.</p>
 <figure class="widget" data-widget="matmul"></figure>
 <div class="box keep"><b>Remember the shape rule</b><p>$(m\times \mathbf{n})\cdot(\mathbf{n}\times k) = (m\times k)$. The two inner numbers must be equal, and they disappear.</p></div>
 <ul>
 <li>The order matters: in general $AB \ne BA$.</li>
 <li>$(AB)^T = B^TA^T$. The order turns around.</li>
-<li>$A(BC) = (AB)C$ and $A(B+C) = AB + AC$.</li>
+<li>$A(BC) = (AB)C$, $\;A(B+C) = AB + AC$, $\;(A+B)C = AC + BC$, and a number $\lambda$ can stand anywhere: $(\lambda A)B = \lambda(AB) = A(\lambda B)$.</li>
 </ul>
 <h3>Matrix times vector: mix the columns</h3>
 <p>There is a second way to see $Ax$. The numbers in $x$ say how much of each <b>column</b> of $A$ you take:</p>
@@ -120,6 +151,9 @@ $$\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}5\\-1\end{pmatrix} = 5\begi
 <p>In this course, $w_{iq}$ is the weight from input $i$ to neuron $q$. So $W$ has one row per input and one column per neuron, and a layer is</p>
 $$h = f(W^Tx + b)$$
 <div class="box"><b>Worked example: 3 inputs, 2 neurons</b><p>$W$ has the shape $3\times 2$, so $W^T$ is $2\times 3$. With $x$ of shape $3\times1$: $(2\times3)(3\times1) = 2\times 1$. That is one number for each neuron. ✓</p></div>
+<p><b>The bias trick.</b> The slides often put the bias into the matrix. Add one more row with the biases to $W$, and add a 1 at the end of $x$. Then no extra "$+\,b$" is needed:</p>
+$$\begin{pmatrix}w_{11}&w_{21}&b_1\\w_{12}&w_{22}&b_2\end{pmatrix}\begin{pmatrix}x_1\\x_2\\1\end{pmatrix} = \begin{pmatrix}w_{11}x_1+w_{21}x_2+b_1\\w_{12}x_1+w_{22}x_2+b_2\end{pmatrix}$$
+<p>With $N$ inputs and $M$ neurons, this bigger $W$ has the shape $(N+1)\times M$. (Above you see its transpose.)</p>
 <p>A map $f$ is <b>linear</b> if two things are always true: $f(x+y) = f(x)+f(y)$ and $f(c\,x) = c\,f(x)$. $f(x) = Ax$ is linear. $g(x) = Ax + b$ is called <b>affine-linear</b>, because of the extra shift $b$. (Check: a linear map always sends 0 to 0, but $g(0) = b$.)</p>
 
 <h2>Norms: how long is a vector?</h2>
@@ -128,6 +162,7 @@ $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
 <p>Both belong to one family, the <b>$L_p$ norm</b>: $\|x\|_p = \left(\sum_i|x_i|^p\right)^{1/p}$. For very large $p$ only the largest value counts: $\|x\|_\infty = \max_i|x_i|$, here 4.</p>
 <p>Every norm must follow three rules:</p>
 <ol><li>$\|x\| \ge 0$, and it is 0 only for the zero vector.</li><li>$\|c\,x\| = |c|\cdot\|x\|$. Twice as long a vector has twice the norm.</li><li>$\|x+y\| \le \|x\| + \|y\|$ (<b>triangle inequality</b>). A detour is never shorter than the direct way.</li></ol>
+<p><b>Unit vector:</b> divide a vector by its length, and it has length 1 but the same direction. For $x = (3,-4)^T$: $\frac{x}{\|x\|_2} = (0.6, -0.8)^T$, and $\sqrt{0.36+0.64} = 1$ ✓</p>
 <p>$\|x-y\|_2$ is the distance between two points. The loss functions of the next lecture use exactly this.</p>
 <p>We need the L2 norm again in <a href="#/l/07-2">lecture 07-2</a>, to keep weights small.</p>`,
   practice: [
@@ -137,6 +172,8 @@ $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
     { q: String.raw`<p>Show that $\text{ReLU}(x) = \max(0,x)$ is convex. Use this fact: the maximum of two convex functions is convex.</p>`, hints: ['Which two functions are inside the maximum? Are they convex?'], a: String.raw`<p>$f(x) = 0$ and $g(x) = x$ are both linear. For linear functions, the convexity condition holds with "=", so both are convex. ReLU is their maximum, so it is convex too.</p>` },
     { q: String.raw`<p>Let $f(x_1,x_2,x_3) = x_1^2 + 2x_2^2 - x_3^2 - 4x_2 + 2x_3$. Find the critical point, write down the Hessian and decide.</p>`, hints: ['Set the three partial derivatives to 0.', 'For a diagonal matrix, the eigenvalues are the numbers on the diagonal.'], a: String.raw`<p>$\nabla f = (2x_1,\; 4x_2-4,\; -2x_3+2)^T = 0$ gives $(0,1,1)$. The Hessian is $\begin{pmatrix}2&0&0\\0&4&0\\0&0&-2\end{pmatrix}$. The eigenvalues 2, 4 and −2 have different signs, so it is a <b>saddle point</b>.</p>` },
     { q: String.raw`<p>Show that $H = X^TX$ is positive semidefinite for every matrix $X$.</p>`, hints: [String.raw`Look at $v^TX^TXv$ and use $(Xv)^T = v^TX^T$.`], a: String.raw`<p>$v^TX^TXv = (Xv)^T(Xv) = \|Xv\|_2^2 \ge 0$ for every $v$. This is why the loss of linear regression is convex.</p>` },
+    { q: String.raw`<p>Let $f(x) = -\ln\sigma(x)$ (the cross-entropy for a sample with $y=1$). (a) Show that $f'(x) = \sigma(x)-1$. (b) Show that $f$ is strictly convex.</p>`, hints: [String.raw`Chain rule: outer function $-\ln u$ with slope $-\frac1u$, inner function $\sigma(x)$.`, String.raw`For (b), derive once more. The derivative of $\sigma$ is $\sigma(1-\sigma)$. Is it always positive?`], a: String.raw`<p>(a) $f'(x) = -\frac{1}{\sigma(x)}\cdot\sigma(x)(1-\sigma(x)) = -(1-\sigma(x)) = \sigma(x)-1$.</p><p>(b) $f''(x) = \sigma(x)(1-\sigma(x)) = \frac{e^{-x}}{(1+e^{-x})^2}$. Both factors lie between 0 and 1, so $f''(x) > 0$ for every $x$. So $f$ is strictly convex. ✓</p>` },
+    { q: String.raw`<p>$A = \begin{pmatrix}2&1\\0&3\end{pmatrix}$, $B = \begin{pmatrix}1&-1\\4&2\end{pmatrix}$. Calculate $AB$, $BA$ and check $(AB)^T = B^TA^T$.</p>`, hints: ['Row of the left matrix times column of the right matrix.'], a: String.raw`<p>$AB = \begin{pmatrix}6&0\\12&6\end{pmatrix}$, $BA = \begin{pmatrix}2&-2\\8&10\end{pmatrix}$. They are different: the order matters.</p><p>$(AB)^T = \begin{pmatrix}6&12\\0&6\end{pmatrix}$ and $B^TA^T = \begin{pmatrix}1&4\\-1&2\end{pmatrix}\begin{pmatrix}2&0\\1&3\end{pmatrix} = \begin{pmatrix}6&12\\0&6\end{pmatrix}$ ✓</p>` },
   ],
   quiz: [
     { q: String.raw`What is the derivative of $\sigma(x)$?`, o: [String.raw`$\sigma(x)(1-\sigma(x))$`, String.raw`$1-\sigma(x)^2$`, String.raw`$\sigma(x)$`, String.raw`$e^{-x}$`], why: String.raw`$1-\tanh(x)^2$ belongs to tanh. Do not mix them up.` },
@@ -150,5 +187,16 @@ $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
     { q: String.raw`Derivative of $e^{-x^2}$?`, o: [String.raw`$-2x\,e^{-x^2}$`, String.raw`$e^{-x^2}$`, String.raw`$-x^2e^{-x^2-1}$`, String.raw`$e^{-2x}$`], why: 'The outer function e stays, times the inner slope −2x.' },
     { q: 'Which function is convex but not strictly convex?', o: [String.raw`$|x|$`, String.raw`$x^2$`, String.raw`$e^x$`, String.raw`$\sin x$`], why: 'The absolute value has straight parts, so the connecting line can lie on the graph. The sine is not convex at all.' },
     { q: String.raw`What is $\|(1,-2,2)\|_2$?`, o: ['3', '5', '1', '9'], why: String.raw`$\sqrt{1+4+4} = 3$. The L1 norm is 5.` },
+    { q: String.raw`$f$ and $g$ are convex. Which function is NOT always convex?`, o: [String.raw`$f - g$`, String.raw`$f + g$`, String.raw`$\max(f, g)$`, String.raw`$f(2x+1)$`], why: String.raw`Example: $f(x) = 0$ and $g(x) = x^2$ give $-x^2$, which bends downwards.` },
+  ],
+  ask: [
+    ['When is a function continuous at a point? Give an example of a function that is not.', String.raw`If $\lim_{x\to\bar x}f(x) = f(\bar x)$. The step function (0 for $x<0$, 1 for $x\ge0$) is not continuous at 0: from the left the limit is 0, but $f(0)=1$.`],
+    ['What does the derivative mean geometrically?', String.raw`$\frac{f(x+h)-f(x)}{h}$ is the slope of the line through two points of the graph. For $h\to0$ it becomes the slope of the <b>tangent</b> at $x$.`],
+    ['What is the gradient, and in which direction does it point?', String.raw`The vector of all partial derivatives. It points in the direction of the steepest increase. Gradient descent goes in the opposite direction.`],
+    [String.raw`$\nabla f(a) = 0$. How do you find out whether $a$ is a minimum?`, String.raw`Calculate the Hessian at $a$. All eigenvalues positive (positive definite): local minimum. All negative: local maximum. Mixed signs (indefinite): saddle point.`],
+    ['Define a convex function. Why is convexity useful for training?', String.raw`$f(\lambda x_1+(1-\lambda)x_2) \le \lambda f(x_1)+(1-\lambda)f(x_2)$ for all $\lambda\in[0,1]$. Every local minimum is also a global minimum, so training cannot get stuck in a wrong valley.`],
+    ['Does every strictly convex function have a minimum?', String.raw`No. It has <b>at most one</b>. $e^x$ is strictly convex but has no minimum.`],
+    ['What is the difference between a linear and an affine-linear map?', String.raw`$f(x) = Ax$ is linear: $f(x+y)=f(x)+f(y)$ and $f(\lambda x)=\lambda f(x)$. $g(x) = Ax+b$ has an additional shift and is affine-linear. One layer without activation is affine-linear.`],
+    ['Which three properties does every norm have?', String.raw`(1) $\|x\|\ge0$, and 0 only for $x=0$. (2) $\|\lambda x\| = |\lambda|\,\|x\|$. (3) $\|x+y\|\le\|x\|+\|y\|$ (triangle inequality).`],
   ],
 });

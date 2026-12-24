@@ -56,7 +56,7 @@
       [R`$f(x) = \frac12x^2$, $x_0 = 4$, $\alpha = 0.5$, $\beta = 0.5$, $z_0 = 0$. Calculate three momentum steps. What do you see in the last one?`, 5,
         R`<p>$\nabla f = x$. Step 1: $z = -2$, $x = 2$. Step 2: $z = 0.5\cdot(-2)-0.5\cdot2 = -2$, $x = 0$. Step 3: $z = 0.5\cdot(-2)-0 = -1$, $x = -1$.</p><p>The gradient at the minimum is 0, but the momentum carries the point past it (overshooting).</p>`],
     ] },
-    { title: 'A CNN from input to output', intro: R`<p>The input is a grey image with $28\times28$ pixels. The layers are: convolution $3\times3$ (padding 1, stride 1, 8 filters), max pooling $2\times2$, convolution $5\times5$ (no padding, stride 1, 16 filters), max pooling $2\times2$, fully connected layer with 10 outputs.</p>`, parts: [
+    { title: 'A CNN from input to output', intro: R`<p>The input is a grey image with $28\times28$ pixels. The layers are: convolution $3\times3$ (padding 1 on each side, stride 1, 8 filters), max pooling $2\times2$, convolution $5\times5$ (no padding, stride 1, 16 filters), max pooling $2\times2$, fully connected layer with 10 outputs.</p>`, parts: [
       ['Give the output shape after every layer.', 5,
         R`<p>$28\times28\times8$, then $14\times14\times8$, then $10\times10\times16$, then $5\times5\times16$ (400 values), then 10.</p>`],
       ['How many parameters does the network have?', 4,

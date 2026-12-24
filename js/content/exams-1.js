@@ -125,16 +125,16 @@
         '<p>It does not change. The same weights are used at every time step.</p>'],
     ] },
     { title: 'Attention', parts: [
-      [R`Write down the formula of scaled dot-product attention and explain $Q$, $K$ and $V$.`, 4,
-        R`<p>$\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$. $Q$ (query): what I look for. $K$ (key): what each element offers for comparison. $V$ (value): the content that is mixed.</p>`],
+      [R`Write down the formula of scaled dot-product attention. Explain $Q$, $K$ and $V$, and why we divide by $\sqrt{d_k}$.`, 5,
+        R`<p>$\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$. $Q$ (query): what I look for. $K$ (key): what each element offers for comparison. $V$ (value): the content that is mixed.</p><p>With long vectors the dot products become large. Then softmax gives almost only 0 and 1, and its gradient is very small. The division keeps the scores in a good range.</p>`],
       [R`Query $q = (1,0)$, keys $k_1 = (1,0)$ and $k_2 = (0,1)$, values $v_1 = (10,0)$ and $v_2 = (0,10)$. Calculate the scaled scores, the weights and the output. ($e^{0.707} = 2.028$)`, 5,
         R`<p>$d_k = 2$. Scores: $\frac{1}{\sqrt2} = 0.707$ and $0$. Weights: $\frac{2.028}{3.028} = 0.670$ and $0.330$. Output: $0.670\,(10,0)+0.330\,(0,10) = (6.70,\; 3.30)$.</p>`],
-      [R`Why do we divide by $\sqrt{d_k}$?`, 2,
-        R`<p>With long vectors the dot products become large. Then softmax gives almost only 0 and 1, and its gradient is very small. The division keeps the scores in a good range.</p>`],
+      ['Write a function <code>attention(Q, K, V)</code> in NumPy. A function <code>softmax(Z)</code> that works row by row is already there.', 3,
+        R`<pre><code>def attention(Q, K, V):
+    scores = Q @ K.T / np.sqrt(K.shape[1])
+    return softmax(scores) @ V</code></pre><p>Points: scores with the transposed keys (1), scaling (1), softmax times V (1).</p>`],
       ['What does the mask do in a decoder, and how is it done in the calculation?', 2,
         R`<p>It hides future words, so the model cannot look at the answer. The scores of future words are set to $-\infty$ before softmax, so their weights are 0.</p>`],
-      ['Why does a transformer need positional encoding?', 2,
-        '<p>Self-attention compares all words at the same time and does not know their order. Positional encoding adds this information to the word vectors.</p>'],
     ] },
   ]);
 })(globalThis.DL);

@@ -66,6 +66,34 @@
       specificity: div(tn, tn + fp), f1: div(2 * precision * recall, precision + recall) };
   };
 
+  /* The k closest points to q, the votes for the classes 0 and 1, and the distance of the last one */
+  M.knn = (points, labels, q, k) => {
+    const far = points.map((p, i) => [Math.hypot(p[0] - q[0], p[1] - q[1]), i]).sort((a, b) => a[0] - b[0]).slice(0, k), ones = M.sum(far.map(([, i]) => labels[i]));
+    return { near: far.map(([, i]) => i), votes: [k - ones, ones], label: ones > k / 2 ? 1 : 0, radius: far[far.length - 1][0] };
+  };
+  /* Angle of the direction in which centred 2D points are spread the most */
+  M.principalAngle = (points) => {
+    const c = (i, j) => M.mean(points.map((p) => p[i] * p[j]));
+    return 0.5 * Math.atan2(2 * c(0, 1), c(0, 0) - c(1, 1));
+  };
+  /* Boxes are [left, bottom, right, top] */
+  M.overlap = (a, b) => [Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))];
+  M.iou = (a, b) => {
+    const [w, h] = M.overlap(a, b), area = (q) => (q[2] - q[0]) * (q[3] - q[1]);
+    return (w * h) / (area(a) + area(b) - w * h);
+  };
+  /* Non-maximum suppression: one entry for each box that stays, with the boxes it deletes */
+  M.nms = (boxes, scores, limit) => {
+    let left = boxes.map((_, i) => i).sort((a, b) => scores[b] - scores[a]);
+    const rounds = [];
+    while (left.length) {
+      const [keep, ...rest] = left, drop = rest.filter((i) => M.iou(boxes[keep], boxes[i]) > limit);
+      rounds.push({ keep, drop }); left = rest.filter((i) => !drop.includes(i));
+    }
+    return rounds;
+  };
+  M.klNormal = (mu, sigma) => -0.5 * (1 + Math.log(sigma * sigma) - mu * mu - sigma * sigma);
+
   /* Solve Ax = b by Gaussian elimination with pivoting */
   M.solve = (A, b) => {
     const n = b.length, m = A.map((r, i) => [...r, b[i]]);

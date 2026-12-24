@@ -1,6 +1,6 @@
 /* Animations about training: gradient descent, optimisers, overfitting, initialisation, dropout */
 (function (DL) {
-  const { h, s, svg, fmt, slider, select, check, button, plot, frame, stats, say, legend, loop, css } = DL.ui, M = DL.math;
+  const { h, s, svg, fmt, par, slider, select, check, button, plot, frame, stats, say, legend, loop, css } = DL.ui, M = DL.math;
 
   const HILLS = {
     bowl: { name: 'Convex bowl', f: (x) => 0.5 * x * x, d: (x) => x, y: [-0.5, 10] },
@@ -21,15 +21,15 @@
     const run = button('Run', () => { if (stop) return halt(); if (path.length > 150 || Math.abs(path[path.length - 1]) > 8) reset(); run.textContent = 'Pause'; stop = loop(pic, () => { const go = step(); if (!go) halt(); return go; }, 160); }, 'main');
     const draw = () => {
       const H = HILLS[v.hill], p = plot({ x: [-4.5, 4.5], y: H.y, xl: 'weight θ', yl: 'loss', label: 'Gradient descent on a loss curve' }), x = path[path.length - 1];
-      p.line(p.sample(H.f), 'fwd'); p.line(path.slice(-25).map((a) => [a, H.f(a)]), 'back thin'); path.slice(-25).forEach((a) => p.dot(a, H.f(a), 'back', 3)); p.dot(x, H.f(x), 'back', 8);
+      p.line(p.sample(H.f), 'fwd'); p.line(path.slice(-25).map((a) => [a, H.f(a)]), 'back thin'); path.slice(-25).forEach((a) => p.dot(a, H.f(a), 'back', 3)); if (Math.abs(x) < 5) p.line([-0.8, 0.8].map((q) => [x + q, H.f(x) + q * H.d(x)]), 'ok'); p.dot(x, H.f(x), 'back', 8);
       pic.replaceChildren(p.node);
-      nums.replaceChildren(stats([['updates', path.length - 1], ['θ', Math.abs(x) > 99 ? 'very large' : fmt(x, 3)], ['gradient', Math.abs(x) > 99 ? 'very large' : fmt(H.d(x), 3), 'back']]));
+      nums.replaceChildren(stats([['updates', path.length - 1], ['θ', Math.abs(x) > 99 ? 'very large' : fmt(x, 3)], ['gradient', Math.abs(x) > 99 ? 'very large' : fmt(H.d(x), 3), 'back'], ...(Math.abs(x) > 8 ? [] : [['next step', `${fmt(x)} − ${fmt(v.lr)} · ${par(H.d(x))}${v.beta && path.length > 1 ? ` + ${fmt(v.beta)} · ${par(speed)}` : ''} = ${fmt(x + v.beta * speed - v.lr * H.d(x))}`]])]));
       text.textContent = Math.abs(x) > 8 ? 'It exploded! Each step jumped over the valley and landed higher. The learning rate is too big.'
         : Math.abs(H.d(x)) < 0.02 && path.length > 1 ? (v.hill === 'hills' && 0.72 * x * x < 1 ? 'You are on top of the hill. The gradient is almost 0 here too, but this is a maximum, not a minimum. Move the start a little to the left or right.' : v.hill === 'hills' && x > 0 ? 'Stuck in a local minimum. The valley on the left is deeper, but the gradient here is 0. Try another start, or some momentum.' : 'Arrived: the gradient is almost 0, so the updates stop.')
           : 'Each step moves against the gradient: new θ = old θ − learning rate × gradient.';
     };
     const re = (k) => (n) => { v[k] = n; reset(); };
-    frame(root, 'Try it: roll down the loss curve', select('Loss shape', Object.entries(HILLS).map(([k, o]) => [k, o.name]), v.hill, re('hill')), pic,
+    frame(root, 'Try it: roll down the loss curve', select('Loss shape', Object.entries(HILLS).map(([k, o]) => [k, o.name]), v.hill, re('hill')), pic, legend(['fwd', 'loss'], ['back', 'path of the weight'], ['ok', 'slope at this point']),
       h('div', { class: 'steps' }, run, button('One step', () => { halt(); step(); }), button('Reset', reset)), nums, text,
       slider('Learning rate', { min: 0.01, max: 2.2, step: 0.01, value: v.lr }, re('lr')), slider('Start position', { min: -3.4, max: 3.4, step: 0.1, value: v.start }, re('start')), slider('Momentum β', { min: 0, max: 0.95, step: 0.05, value: 0 }, re('beta')));
     reset();

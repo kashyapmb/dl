@@ -176,7 +176,7 @@ tr:last-child > * { border-bottom: 0; }
 .table tr:first-child > th:not([scope=row]) { background: var(--panel); color: var(--soft); border-bottom: 1px solid var(--line); }
 pre { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; overflow-x: auto; font: .9rem/1.6 Consolas, 'SF Mono', Menlo, monospace; scrollbar-width: thin; }
 code { font-family: Consolas, 'SF Mono', Menlo, monospace; font-size: .94em; }
-:not(pre) > code { background: var(--panel); border-radius: 4px; padding: .1em .35em; }
+:not(pre) > code { background: var(--panel); border-radius: 4px; padding: .1em .35em; overflow-wrap: anywhere; }
 .katex { font-size: 1.09em; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .4rem 0; margin: 1.1rem 0; scrollbar-width: thin; }
 .task { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 1.35rem 1.5rem .6rem; margin: 1.25rem 0; }
@@ -190,6 +190,11 @@ summary::before { content: ''; width: .45rem; height: .45rem; margin: 0 .3rem 0 
 details[open] > summary::before { transform: rotate(45deg); }
 summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 details > div { padding-bottom: .5rem; }
+.ask { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--card); padding: 0 1.1rem; margin: 0 0 .6rem; }
+.ask summary { align-items: baseline; color: var(--ink); line-height: 1.45; padding: .8rem 0; }
+.ask summary::before { flex: none; color: var(--fwd); }
+.ask[open] summary { border-bottom: 1px solid var(--grid); }
+.ask > div { padding: .85rem 0 1rem 1.35rem; }
 .finish { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; margin-top: 3rem; padding: 1.25rem 1.5rem; background: var(--panel); border-radius: var(--radius); }
 .finish p { margin: 0; }
 .btn.is-done { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
@@ -207,6 +212,16 @@ details > div { padding-bottom: .5rem; }
 .formulas h2 a:hover { color: var(--fwd); text-decoration: underline; }
 .formulas th { width: 25%; }
 .formulas td:last-child { width: 36%; color: var(--soft); }
+
+/* word list */
+.word-list label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.word-list input { font: inherit; width: 100%; max-width: 24rem; min-height: 2.75rem; padding: .3rem .85rem; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--card); color: var(--ink); caret-color: var(--fwd); }
+.word-list input:hover { border-color: var(--soft); }
+.word-list .meta { margin: .6rem 0 0; }
+.word-list .table { margin-top: .75rem; }
+.word-list th { width: 32%; }
+.word-list tr:first-child > th { background: none !important; color: inherit !important; border-bottom: 1px solid var(--grid) !important; }
+.word-list td a { white-space: nowrap; }
 
 /* mock exams */
 .side .exams a { grid-template-columns: 1fr auto; padding-top: .55rem; padding-bottom: .55rem; }

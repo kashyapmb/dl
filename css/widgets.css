@@ -62,6 +62,24 @@
 .heat { border-collapse: separate; border-spacing: 2px; width: auto; margin: .75rem auto; }
 .heat th, .heat td { border: 0; padding: .3rem .4rem; font-size: .92rem; text-align: center; border-radius: 3px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .heat th { color: var(--soft); } .heat tr.on th { color: var(--fwd); font-weight: 700; }
+.txt.sm { font-size: 13px; } .txt.xs { font-size: 12px; }
+.txt.halo tspan[dy] { stroke: none; }
+.say sub, .grids sub { line-height: 0; font-size: .75em; }
+.steps + div, .steps + .meta, .say + .meta { margin-top: .9rem; }
+.widget > :last-child { margin-bottom: 0; }
+.widget .table td { white-space: nowrap; }
+.decimals .cell { width: auto; min-width: 2.35rem; padding: 0 .4rem; }
+.word-op { font-size: 1.05rem; font-weight: 600; white-space: nowrap; }
+.grab { cursor: grab; touch-action: none; border-radius: var(--radius-s); }
+.grab:active { cursor: grabbing; }
+.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; margin: 1rem 0; text-align: center; line-height: 1.35; }
+.four span { display: block; font-size: .97rem; font-weight: 600; }
+.four small { color: var(--soft); font-size: .92rem; }
+.four canvas { border: 1px solid var(--line); margin: .4rem 0; }
+.widget canvas.pen { cursor: crosshair; touch-action: none; border: 2px solid var(--fwd); }
+.phases { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0 0 .75rem; padding: 0; }
+.phases li { margin: 0; padding: .2rem .75rem; border-radius: 99px; background: var(--panel); color: var(--soft); font-size: .97rem; font-weight: 600; }
+.phases .fwd { background: var(--fwd-bg); color: var(--fwd); } .phases .back { background: var(--back-bg); color: var(--back); } .phases .ok { background: var(--ok-bg); color: var(--ok); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center; }
 @media (max-width: 40rem) {
   .widget { padding: 0 1rem 1rem; }
@@ -69,8 +87,14 @@
   .ctl { grid-template-columns: minmax(0, 1fr) 3.4rem; gap: 0 .6rem; padding: .25rem 0; }
   .ctl label { grid-column: 1 / -1; }
   .two { grid-template-columns: 1fr; }
+  .four { grid-template-columns: 1fr 1fr; }
   .cell { width: 1.95rem; height: 1.95rem; font-size: .92rem; }
   .small .cell { width: 1.55rem; height: 1.55rem; font-size: .85rem; }
   .heat th, .heat td { padding: .2rem; font-size: .8rem; }
+}
+/* On a phone the pictures shrink, so their text must be larger to stay readable */
+@media (max-width: 30rem) {
+  .widget svg:not(.icon) { width: calc(100% + 1.25rem); margin-inline: -.625rem; }
+  .txt { font-size: 18px; } .txt.sm { font-size: 16px; } .txt.box { font-size: 15.5px; } .txt.xs { font-size: 13px; } .axes text { font-size: calc(16px * var(--u, 1)); }
 }
 @media (prefers-reduced-motion: reduce) { .flow { animation: none; } .map-net line.pulse { display: none; } * { transition: none !important; } }

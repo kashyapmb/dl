@@ -13,7 +13,7 @@
     if (build) build(node, { ...node.dataset }); else node.textContent = 'This animation could not be loaded.';
   });
 
-  const TOOLS = [['#/review', 'Quiz mix'], ['#/exam', 'Mock exams'], ['#/formulas', 'Formulas']];
+  const TOOLS = [['#/review', 'Quiz mix'], ['#/exam', 'Mock exams'], ['#/formulas', 'Formulas'], ['#/words', 'Word list']];
   const PARTS = [...new Set(DL.lessons.map((l) => l.part))].map((name) => ({ name, lessons: DL.lessons.filter((l) => l.part === name) }));
   const link = (href, ...kids) => h('a', { href, 'aria-current': location.hash === href ? 'page' : null }, ...kids);
   const toolLink = ([href, text]) => h('a', { href, 'aria-current': (location.hash + '/').startsWith(href + '/') ? 'page' : null }, text);
@@ -51,7 +51,7 @@
       h('div', { class: 'map-parts', 'aria-hidden': 'true' }, PARTS.map((part) => h('span', {}, part.name))), say);
   };
 
-  const HOW = ['Read one lecture and play with every animation.', 'Do the practice tasks on paper before you open the solution.', 'Take the quiz. Your mistakes are saved in "Quiz mix".', 'When all lectures are done, write your own three pages of notes and take the mock exams.'];
+  const HOW = ['Never been to a lecture? No problem. Start with lecture 01 and go in order. If a word is new, look in the "Word list".', 'Read one lecture and play with every animation.', 'Do the practice tasks on paper before you open the solution.', 'Answer the exam questions out loud, as if you explain them to a friend.', 'Take the quiz. Your mistakes are saved in "Quiz mix".', 'When all lectures are done, write your own three pages of notes and take the mock exams.'];
   const home = () => {
     const p = progress(), next = DL.lessons.find((l) => !p[l.id]?.done), doneCount = DL.lessons.filter((l) => p[l.id]?.done).length;
     const state = (l) => { const q = p[l.id] || {}; return h('span', { class: 'state ' + (q.done ? 'ok' : '') }, q.done ? [icon('check'), ' Done'] : q.quiz ? `Quiz ${q.quiz}` : `${l.mins} min`); };
@@ -93,6 +93,9 @@
     t.hints.map((x, k) => h('details', {}, h('summary', {}, t.hints.length > 1 ? `Hint ${k + 1}` : 'Hint'), h('div', { html: x }))),
     h('details', {}, h('summary', {}, 'Solution'), h('div', { html: t.a })));
 
+  /* Theory question with a short model answer */
+  const askCard = ([q, a]) => h('details', { class: 'ask' }, h('summary', { html: q }), h('div', { html: a }));
+
   const pager = (prev, next) => h('nav', { class: 'pager', 'aria-label': 'Previous and next lecture' },
     prev ? h('a', { href: '#/l/' + prev.id }, icon('prev'), h('span', {}, h('small', {}, `Lecture ${prev.id}`), prev.title)) : null,
     h('a', { class: 'to-next', href: next ? '#/l/' + next.id : '#/exam' }, h('span', {}, h('small', {}, next ? `Lecture ${next.id}` : 'After the last lecture'), next ? next.title : 'Mock exams'), icon('next')));
@@ -105,17 +108,18 @@
     const label = () => { const is = !!progress()[l.id]?.done; done.className = 'btn ' + (is ? 'is-done' : 'main'); done.replaceChildren(icon('check'), is ? 'Done (click to undo)' : 'Mark lecture as done'); };
     const quizArea = h('div'), newQuiz = () => { quizArea.replaceChildren(DL.quiz.lesson(l, (r, n) => { update(l.id, { quiz: `${r}/${n}` }); showScore(); quizArea.append(button('Try the quiz again', () => { newQuiz(); DL.renderMath(quizArea); quizArea.scrollIntoView(); })); })); };
     newQuiz(); label(); showScore();
-    const practice = h('h2', { id: 'practice' }, 'Practice'), quiz = h('h2', { id: 'quiz' }, 'Quiz');
+    const practice = h('h2', { id: 'practice' }, 'Practice'), ask = h('h2', { id: 'ask' }, 'Exam questions'), quiz = h('h2', { id: 'quiz' }, 'Quiz');
     const sections = [...body.querySelectorAll('h2')].map((x) => { x.id = 's-' + slug(x.textContent); return [x, x.textContent]; });
     return withToc('lesson',
       h('header', { class: 'head' }, h('h1', {}, l.title), h('p', { class: 'lead' }, l.what),
         h('p', { class: 'facts' }, h('span', {}, icon('clock'), `Lecture ${l.id}, about ${l.mins} minutes`), h('span', {}, icon('slides'), `In your course slides: ${l.slides}`))),
       h('div', { class: 'content' }, body,
         practice, h('p', {}, 'Take a pen and paper. Try first, then open the hint, and only then the solution.'), l.practice.map(taskCard),
+        ask, h('p', {}, 'Theory questions that could come in the exam. Answer out loud or on paper first. Then open the short model answer and compare.'), l.ask.map(askCard),
         quiz, scoreText, quizArea,
         h('div', { class: 'finish' }, h('p', {}, 'Finished with this lecture?'), done),
         pager(DL.lessons[i - 1], DL.lessons[i + 1]), h('p', { class: 'foot' }, REPO_NOTE)),
-      [...sections, [practice, 'Practice'], [quiz, 'Quiz']]);
+      [...sections, [practice, 'Practice'], [ask, 'Exam questions'], [quiz, 'Quiz']]);
   };
 
   const formulasPage = () => {
@@ -127,11 +131,35 @@
       groups.map(({ l, title }) => [title, l.title]));
   };
 
+  const wordsPage = () => {
+    const rows = [...DL.words].sort((a, b) => a[0].localeCompare(b[0], 'en')).map(([name, meaning, id]) => ({ text: `${name} ${meaning}`.toLowerCase(), name: name.toLowerCase(), node: h('tr', {}, h('th', { scope: 'row' }, name), h('td', {}, h('span', { html: meaning }), ' ', h('a', { href: '#/l/' + id }, `Lecture ${id}`))) }));
+    const count = h('p', { class: 'meta', role: 'status' }), table = h('table', {}, rows.map((r) => r.node));
+    const find = () => {
+      const q = input.value.trim().toLowerCase(), hits = rows.filter((r) => r.text.includes(q)), first = hits.filter((r) => r.name.includes(q));
+      table.replaceChildren(...[...first, ...hits.filter((r) => !first.includes(r))].map((r) => r.node));
+      table.parentNode.hidden = !hits.length;
+      count.textContent = !q ? `${rows.length} words` : hits.length ? `${hits.length} of ${rows.length} words` : 'No word found. Try a shorter part of the word.';
+    };
+    const input = h('input', { type: 'search', id: 'find', autocomplete: 'off', placeholder: 'for example: gradient', oninput: find });
+    const page = h('div', { class: 'page word-list' }, h('h1', {}, 'Word list'), h('p', { class: 'lead' }, 'All important technical words in one or two simple sentences.'),
+      h('label', { for: 'find' }, 'Find a word'), input, count, h('div', { class: 'table' }, table));
+    find();
+    return page;
+  };
+
+  const NOTES = [
+    ['Page 1: basics', ['The formula of a layer with the shapes of X, W and b, and how to count parameters', 'Activation functions with their slopes', 'Squared error and cross-entropy, and the gradient ŷ − y', 'Accuracy, precision, recall, F1', 'Derivative rules, chain rule, and how eigenvalues show a minimum, a maximum or a saddle point']],
+    ['Page 2: training', ['One complete example with small numbers: forward, loss, backward, update', 'Update rules: gradient descent, SGD, mini-batch, momentum', 'Xavier, He, batch normalisation, dropout with the factor 1/(1 − p), L1 and L2', 'A small table: problem and what helps (overfitting, vanishing gradient, loss jumps)']],
+    ['Page 3: architectures', ['Output size and parameters of a convolution, IoU', 'Autoencoder, VAE and GAN: idea, picture, loss', 'RNN and LSTM formulas', 'The attention formula with all shapes, and the parts of a transformer', 'Short code: training loop, softmax, attention']],
+  ];
   const examsPage = () => h('div', { class: 'page' }, h('h1', {}, 'Mock exams'),
     h('p', { class: 'lead' }, `${DL.exams.length} different exams in the format of the real one: 6 questions with 15 points each, 90 points in 90 minutes.`),
     h('p', {}, 'Write your answers on paper. Prepare your own three pages of notes and use only those. Open a solution when you have finished, then give yourself points honestly. Your points are saved in this browser.'),
     h('p', { class: 'meta' }, 'These are practice questions written for this site. They are not from a real exam, and the real exam can look different.'),
-    h('ol', { class: 'path exam-list' }, DL.exams.map((x) => h('li', {}, h('a', { href: '#/exam/' + x.id }, h('span', {}, h('strong', {}, `Mock exam ${x.id}`), h('span', { class: 'what' }, x.tasks.map((t) => t.title).join(', '))), h('span', { class: 'state' }, DL.quiz.examResult(x) || 'Not started'), icon('next'))))));
+    h('ol', { class: 'path exam-list' }, DL.exams.map((x) => h('li', {}, h('a', { href: '#/exam/' + x.id }, h('span', {}, h('strong', {}, `Mock exam ${x.id}`), h('span', { class: 'what' }, x.tasks.map((t) => t.title).join(', '))), h('span', { class: 'state' }, DL.quiz.examResult(x) || 'Not started'), icon('next'))))),
+    h('h2', { id: 'notes' }, 'Ideas for your three pages of notes'),
+    h('p', {}, 'You may bring notes, so do not learn every formula by heart. Practise finding and using them quickly. Write the pages yourself, and use them in every mock exam. If you miss something, add it.'),
+    NOTES.map(([title, items]) => h('section', {}, h('h3', {}, title), h('ul', {}, items.map((t) => h('li', {}, t))))));
 
   const examPage = (x) => {
     const page = DL.quiz.exam(x, () => drawNav()), next = DL.exams[DL.exams.indexOf(x) + 1];
@@ -147,6 +175,7 @@
     if (page === 'review') return ['Quiz mix', DL.quiz.review()];
     if (page === 'exam') return exam ? [`Mock exam ${exam.id}`, examPage(exam)] : ['Mock exams', examsPage()];
     if (page === 'formulas') return ['Formulas', formulasPage()];
+    if (page === 'words') return ['Word list', wordsPage()];
     return ['', home()];
   };
   const render = () => {

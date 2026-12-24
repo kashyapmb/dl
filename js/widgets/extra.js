@@ -1,6 +1,6 @@
 /* Animations for logic gates and XOR, convex functions, loss functions, and L1 against L2 */
 (function (DL) {
-  const { h, s, fmt, slider, select, check, button, plot, frame, stats, say, legend } = DL.ui, M = DL.math;
+  const { h, s, fmt, plus, slider, select, check, button, plot, frame, stats, say, legend } = DL.ui, M = DL.math;
   const POINTS = [[0, 0], [0, 1], [1, 0], [1, 1]];
   const GATES = {
     and: { name: 'AND', out: [0, 0, 0, 1], best: [1, 1, -1.5] },
@@ -36,7 +36,7 @@
       });
       const right = POINTS.filter((x, i) => answer(x) === out[i]).length;
       pic.replaceChildren(p.node);
-      nums.replaceChildren(stats([['Correct', `${right} of 4`], ['Output is 1 if', two ? 'OR and NAND are both 1' : `${fmt(w[0], 1)}·x₁ + ${fmt(w[1], 1)}·x₂ + ${fmt(w[2], 1)} ≥ 0`]]));
+      nums.replaceChildren(stats([['Correct', `${right} of 4`], ['Output is 1 if', two ? 'OR and NAND are both 1' : `${fmt(w[0], 1)}·x₁ ${plus(w[1], 1)}·x₂ ${plus(w[2], 1)} ≥ 0`]]));
       sl.forEach((row) => { row.style.display = two ? 'none' : ''; });
       text.textContent = two ? 'Solved. The hidden neuron OR draws the lower line, the hidden neuron NAND draws the upper one. The output neuron says 1 only between the two lines.'
         : right === 4 ? 'All four points are correct. One straight line is enough for this gate.'

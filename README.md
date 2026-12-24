@@ -1,6 +1,6 @@
 # Deep Learning, Step by Step
 
-A study website in simple English: 12 lectures, interactive animations, practice tasks, quizzes, 10 mock exams and a formula page.
+A study website in simple English: 12 lectures, interactive animations, practice tasks, quizzes, 10 mock exams, a formula page and a word list.
 
 ## Open it
 Double-click `index.html`. It works without internet and without installation.

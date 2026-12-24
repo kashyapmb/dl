@@ -34,6 +34,11 @@
   };
   UI.icon = (name) => { const node = UI.s('svg', { viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true' }); node.innerHTML = ICONS[name]; return node; };
   UI.fmt = (x, d = 2) => { const t = Number(x).toFixed(d); return Number(t) === 0 ? (0).toFixed(d) : t.replace('-', '−'); };
+  /* A number inside a calculation: par puts a negative number in brackets, plus writes its sign as an operator */
+  UI.par = (x, d) => { const t = UI.fmt(x, d); return t[0] === '−' ? `(${t})` : t; };
+  UI.plus = (x, d) => { const t = UI.fmt(x, d); return t[0] === '−' ? `− ${t.slice(1)}` : `+ ${t}`; };
+  /* "w_xh" becomes w with a small, lowered xh. Use picture = true inside an SVG text. */
+  UI.low = (text, picture) => text.split(/_(\w+)/).map((t, i) => (picture ? UI.s('tspan', i % 2 ? { dy: 4, 'font-size': '75%' } : i ? { dy: -4 } : {}, t) : i % 2 ? UI.h('sub', {}, t) : t));
   UI.css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
   UI.store = {
@@ -76,6 +81,29 @@
     return () => { on = false; };
   };
 
+  /* Calls draw(k) while k runs smoothly from 0 to 1. A new call for the same node replaces the old one. */
+  UI.tween = (node, draw, ms = 800) => {
+    const id = (node.tweenId || 0) + 1, start = performance.now();
+    node.tweenId = id;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(1); return; }
+    const tick = (now) => {
+      if (node.tweenId !== id || !node.isConnected) return;
+      const k = Math.max(0, Math.min(1, (now - start) / ms));
+      draw(k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  /* Move something with the mouse, a finger or the arrow keys. inv: picture to data, get: position now, set: new position */
+  UI.drag = (area, { label, inv, get, set, step }) => {
+    const go = (e) => { const pic = area.querySelector('svg'), b = pic.getBoundingClientRect(), v = pic.viewBox.baseVal; set(inv(((e.clientX - b.left) / b.width) * v.width, ((e.clientY - b.top) / b.height) * v.height)); };
+    const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    Object.entries({ class: 'grab', tabindex: 0, role: 'application', 'aria-label': label }).forEach(([k, v]) => area.setAttribute(k, v));
+    area.addEventListener('pointerdown', (e) => { area.setPointerCapture(e.pointerId); go(e); });
+    area.addEventListener('pointermove', (e) => { if (area.hasPointerCapture(e.pointerId)) go(e); });
+    area.addEventListener('keydown', (e) => { const d = KEYS[e.key]; if (!d) return; e.preventDefault(); set(get().map((v, i) => v + d[i] * step)); });
+  };
+
   /* Back / Next / Play controls for step-by-step animations */
   UI.stepper = (count, show, { delay = 1600 } = {}) => {
     let i = 0, stop = null;
@@ -102,20 +130,22 @@
   };
 
   /* Line plot with axes. Returns helpers that map data to the picture. */
-  UI.plot = ({ w = 460, h = 260, x, y, xl = '', yl = '', label }) => {
-    const L = 38, R = 10, T = 12, B = 34, id = 'clip' + (++uid);
+  UI.plot = ({ w = 460, h = 270, x, y, xl = '', yl = '', label }) => {
+    const L = 38, R = 10, T = 22, B = 34, id = 'clip' + (++uid);
     const X = (v) => L + ((v - x[0]) / (x[1] - x[0])) * (w - L - R), Y = (v) => h - B - ((v - y[0]) / (y[1] - y[0])) * (h - T - B);
     const ticks = (r) => { const raw = (r[1] - r[0]) / 5, p = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map((k) => k * p).find((k) => k >= raw); const out = []; for (let v = Math.ceil(r[0] / st) * st; v <= r[1] + 1e-9; v += st) out.push(+v.toFixed(6)); return out; };
     const axes = UI.s('g', { class: 'axes' },
       ticks(x).map((v) => [UI.s('line', { x1: X(v), x2: X(v), y1: T, y2: h - B }), UI.s('text', { x: X(v), y: h - B + 14, 'text-anchor': 'middle' }, String(v).replace('-', '−'))]).flat(),
       ticks(y).map((v) => [UI.s('line', { x1: L, x2: w - R, y1: Y(v), y2: Y(v) }), UI.s('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end' }, String(v).replace('-', '−'))]).flat(),
-      UI.s('text', { x: (L + w - R) / 2, y: h - 4, 'text-anchor': 'middle' }, xl), UI.s('text', { x: L + 4, y: T + 9 }, yl));
+      UI.s('text', { x: (L + w - R) / 2, y: h - 4, 'text-anchor': 'middle' }, xl), UI.s('text', { x: L, y: T - 9 }, yl));
     const layer = UI.s('g', { 'clip-path': `url(#${id})` });
     const node = UI.svg(w, h, label || `${yl} against ${xl}`,
       UI.s('defs', {}, UI.s('clipPath', { id }, UI.s('rect', { x: L, y: T, width: w - L - R, height: h - T - B }))), axes, layer);
+    node.style.setProperty('--u', w / 480);
     const path = (pts) => pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Math.max(-999, Math.min(1999, Y(b))).toFixed(1)}`).join('');
     const sample = (f, n = 160) => Array.from({ length: n + 1 }, (_, i) => { const v = x[0] + (i / n) * (x[1] - x[0]); return [v, f(v)]; });
-    return { node, X, Y, layer, sample,
+    const inv = (px, py) => [x[0] + ((px - L) / (w - L - R)) * (x[1] - x[0]), y[0] + ((h - B - py) / (h - T - B)) * (y[1] - y[0])];
+    return { node, X, Y, inv, layer, sample,
       clear: () => layer.replaceChildren(),
       line: (pts, cls) => layer.append(UI.s('path', { d: path(pts), class: 'ln ' + cls })),
       dot: (a, b, cls, r = 5) => layer.append(UI.s('circle', { cx: X(a), cy: Y(b), r, class: 'pt ' + cls })) };

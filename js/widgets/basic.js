@@ -14,7 +14,7 @@
       const node = (x, y, r, t, sub) => [s('circle', { cx: x, cy: y, r, class: 'node fwd' }), s('text', { x, y: y + 5, class: 'txt mid' }, t), s('text', { x, y: y + r + 17, class: 'txt soft mid' }, sub)];
       pic.replaceChildren(svg(480, 220, `Neuron with output ${fmt(a)}`, edge(50, v.w1), edge(165, v.w2), s('line', { x1: 290, y1: 110, x2: 388, y2: 110, class: 'edge fwd flow' }),
         ...node(50, 50, 28, fmt(v.x1, 1), 'x₁'), ...node(50, 165, 28, fmt(v.x2, 1), 'x₂'), ...node(255, 110, 36, 'z = ' + fmt(z, 1), 'add up, then f'), ...node(420, 110, 32, fmt(a), 'output'),
-        s('text', { x: 138, y: 60, class: 'txt fwd halo' }, 'w₁ = ' + fmt(v.w1, 1)), s('text', { x: 138, y: 166, class: 'txt fwd halo' }, 'w₂ = ' + fmt(v.w2, 1))));
+        s('text', { x: 138, y: 60, class: 'txt fwd halo' }, 'w₁ = ' + fmt(v.w1, 1)), s('text', { x: 118, y: 182, class: 'txt fwd halo' }, 'w₂ = ' + fmt(v.w2, 1))));
       text.textContent = `z = (${fmt(v.w1, 1)} × ${fmt(v.x1, 1)}) + (${fmt(v.w2, 1)} × ${fmt(v.x2, 1)}) + ${fmt(v.b, 1)} = ${fmt(z)}. After the activation function, the neuron sends out ${fmt(a)}.`;
     };
     const sl = (k, label) => slider(label, { min: -3, max: 3, step: 0.1, value: v[k] }, (n) => { v[k] = n; draw(); });
@@ -84,9 +84,11 @@
       const [, f, d, range] = CURVES[key], p = plot({ x: [-3, 3], y: range, xl: 'x', yl: 'f(x)', label: 'Curve with tangent line' });
       const secant = (f(x + gap) - f(x)) / gap, m = d(x);
       p.line(p.sample(f), 'fwd'); p.line(p.sample((v) => f(x) + secant * (v - x), 2), 'soft'); p.line(p.sample((v) => f(x) + m * (v - x), 2), 'back'); p.dot(x + gap, f(x + gap), 'soft'); p.dot(x, f(x), 'back', 6);
-      pic.replaceChildren(p.node);
+      const q = plot({ h: 170, x: [-3, 3], y: key === 'square' ? [-6.5, 6.5] : key === 'sine' ? [-1.6, 1.6] : [-5, 10], xl: 'x', yl: 'slope f′(x)', label: 'The slope at every point' });
+      q.line([[-3, 0], [3, 0]], 'soft thin'); q.line(q.sample(d), 'back'); q.line([[x, 0], [x, m]], 'back thin'); q.dot(x, m, 'back', 6);
+      pic.replaceChildren(p.node, q.node);
       nums.replaceChildren(stats([['slope using gap h', fmt(secant, 3)], ['true slope f′(x)', fmt(m, 3), 'back']]));
-      text.textContent = Math.abs(m) < 0.06 ? 'The slope is about 0: this is a critical point. It can be a minimum, a maximum or a saddle point.' : m > 0 ? 'The slope is positive: the curve goes up to the right. To go down, move left.' : 'The slope is negative: the curve goes down to the right. To go down, move right.';
+      text.textContent = Math.abs(m) < 0.06 ? 'The slope is about 0, so the lower curve crosses its zero line: this is a critical point. It can be a minimum, a maximum or a saddle point.' : m > 0 ? 'The slope is positive: the curve goes up to the right. To go down, move left.' : 'The slope is negative: the curve goes down to the right. To go down, move right.';
     };
     frame(root, 'Try it: the derivative is a slope', select('Function', Object.entries(CURVES).map(([k, c]) => [k, c[0]]), key, (k) => { key = k; draw(); }), pic, legend(['fwd', 'function'], ['back', 'tangent (true slope)'], ['soft', 'line using gap h']),
       slider('Position x', { min: -2.5, max: 2.5, step: 0.1, value: x }, (n) => { x = n; draw(); }), slider('Gap h', { min: 0.05, max: 1.5, step: 0.05, value: gap }, (n) => { gap = n; draw(); }), nums, text);
@@ -110,9 +112,9 @@
     let truth = 1;
     const pic = h('div'), nums = h('div'), text = say();
     const draw = () => {
-      const p = M.softmax(z), W = 300;
-      pic.replaceChildren(svg(480, 150, 'Softmax probabilities', p.map((v, i) => [s('text', { x: 10, y: 34 + i * 45, class: 'txt' }, names[i] + (i === truth ? ' (true)' : '')), s('rect', { x: 100, y: 16 + i * 45, width: W, height: 26, class: 'bar soft', rx: 3, opacity: 0.4 }),
-        s('rect', { x: 100, y: 16 + i * 45, width: W * v, height: 26, class: 'bar', rx: 3 }), s('text', { x: 412, y: 34 + i * 45, class: 'txt' }, fmt(100 * v, 1) + '%')]).flat()));
+      const p = M.softmax(z), W = 180, e = z.map(Math.exp), total = M.sum(e), heads = [[92, 'score z'], [168, ['e', s('tspan', { dy: -5, 'font-size': '75%' }, 'z')]], [226, 'divide by the sum']];
+      pic.replaceChildren(svg(480, 208, 'From the scores to the probabilities', heads.map(([x, t]) => s('text', { x, y: 16, class: 'txt soft' }, t)), p.map((v, i) => { const y = 32 + i * 45; return [s('text', { x: 6, y: y + 18, class: 'txt' + (i === truth ? ' fwd' : '') }, names[i] + (i === truth ? ' ✓' : '')), s('text', { x: 92, y: y + 18, class: 'txt' }, fmt(z[i], 1)), s('text', { x: 168, y: y + 18, class: 'txt' }, fmt(e[i], e[i] > 99 ? 0 : 2)), s('rect', { x: 226, y, width: W, height: 26, class: 'bar soft', rx: 3, opacity: 0.4 }),
+        s('rect', { x: 226, y, width: W * v, height: 26, class: 'bar', rx: 3 }), s('text', { x: 416, y: y + 18, class: 'txt' }, fmt(100 * v, 1) + '%')]; }).flat(), s('line', { x1: 92, x2: 214, y1: 166, y2: 166, class: 'edge', style: 'stroke-width:1' }), s('text', { x: 92, y: 188, class: 'txt soft' }, 'sum'), s('text', { x: 168, y: 188, class: 'txt' }, fmt(total, total > 99 ? 0 : 2)), s('text', { x: 226, y: 188, class: 'txt soft' }, `${names[truth]}: ${fmt(e[truth], e[truth] > 99 ? 0 : 2)} / ${fmt(total, total > 99 ? 0 : 2)} = ${fmt(p[truth])}`)));
       nums.replaceChildren(stats([['loss = −ln(p of true class)', fmt(-Math.log(p[truth]), 3), 'back'], ['gradient ŷ − y', p.map((v, i) => fmt(v - (i === truth ? 1 : 0))).join(' , '), 'back']]));
       const best = p.indexOf(Math.max(...p));
       text.textContent = (best === truth ? 'Correct. ' : `Wrong: the model picks "${names[best]}". `) + 'The three bars always add up to 100%. The gradient is negative for the true class, so training pushes that score up and the others down.';

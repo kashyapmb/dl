@@ -10,8 +10,13 @@ DL.lesson({
 <tr><td><b>Input gate</b> $I_t$</td><td>How much of the new information do I write down?</td></tr>
 <tr><td><b>Output gate</b> $O_t$</td><td>How much of the memory do I show now?</td></tr>
 </table></div>
-<p>Every gate has the same formula with its own weights, for example $F_t = \sigma(W_{xf}x_t + W_{hf}h_{t-1} + b_f)$. The new information (candidate) is $\tilde C_t = \tanh(W_{xc}x_t + W_{hc}h_{t-1} + b_c)$. Then:</p>
+<p>All gates look at the same two things: the new input $x_t$ and the last hidden state $h_{t-1}$. They have the same formula, but each one has its own weights:</p>
+$$\begin{aligned}F_t &= \sigma(W_{xf}x_t + W_{hf}h_{t-1} + b_f)\\ I_t &= \sigma(W_{xi}x_t + W_{hi}h_{t-1} + b_i)\\ O_t &= \sigma(W_{xo}x_t + W_{ho}h_{t-1} + b_o)\\ \tilde C_t &= \tanh(W_{xc}x_t + W_{hc}h_{t-1} + b_c)\end{aligned}$$
+<p>$\tilde C_t$ is the new information, the <b>candidate</b>. Then the memory is updated:</p>
 $$C_t = F_t\odot C_{t-1} + I_t\odot\tilde C_t \qquad\qquad h_t = O_t\odot\tanh(C_t)$$
+<p>In words: <b>new memory = kept part of the old memory + chosen part of the new information</b>.</p>
+<div class="box"><b>Worked example</b><p>The weighted sums inside the gates are: forget 1, input 0, output 2, candidate 0.5. The old memory is $C_{t-1} = 1$.</p>
+<p>$F_t = \sigma(1) = 0.731$, $\;I_t = \sigma(0) = 0.5$, $\;O_t = \sigma(2) = 0.881$, $\;\tilde C_t = \tanh(0.5) = 0.462$<br>$C_t = 0.731\cdot1 + 0.5\cdot0.462 = 0.962$<br>$h_t = 0.881\cdot\tanh(0.962) = 0.881\cdot0.745 = 0.656$</p></div>
 <figure class="widget" data-widget="lstm"></figure>
 <div class="box easy"><b>In plain words</b><p>The cell state is a notebook. The forget gate is an eraser, the input gate is a pen, and the output gate decides which page you read aloud.</p></div>
 <p><b>Why does it help?</b> The memory is changed only by a multiplication with $F_t$ and an addition. If $F_t\approx1$, the gradient flows back almost unchanged.</p>
@@ -21,10 +26,21 @@ $$\begin{aligned}R_t &= \sigma(W_{xr}x_t + W_{hr}h_{t-1} + b_r)\\ Z_t &= \sigma(
 <ul><li>$Z_t = 1$: keep the old state, ignore the new word. $Z_t = 0$: take only the candidate.</li><li>$R_t = 0$: the candidate forgets the past and looks only at $x_t$.</li></ul>
 <div class="box"><b>Worked example</b><p>$h_{t-1} = 0.5$, $x_t = 1$, $R_t = 0.5$, $Z_t = 0.25$, $W_{xh} = W_{hh} = 1$, no bias.</p><p>$\tilde h_t = \tanh(1 + 0.5\cdot0.5) = \tanh(1.25) = 0.848$<br>$h_t = 0.25\cdot0.5 + 0.75\cdot0.848 = 0.761$</p></div>
 <div class="box trap"><b>Careful with other books</b><p>Some books and programs swap $Z_t$ and $1-Z_t$. The idea is the same. In the exam, use the version from the lecture.</p></div>
-<p><b>Limits of both:</b> many parameters, slow, hard to interpret. They read one word after another, so they <b>cannot work in parallel</b>. With very long sequences the gradients can still vanish.</p>
+<h3>How many parameters?</h3>
+<p>An Elman cell has one set of weights ($W_{xh}$, $W_{hh}$, $b_h$). An LSTM has <b>four</b> such sets (three gates and the candidate), a GRU has <b>three</b> (two gates and the candidate). With $n$ inputs and $h$ hidden neurons:</p>
+$$\text{LSTM: } 4\,(n\cdot h + h\cdot h + h), \qquad \text{GRU: } 3\,(n\cdot h + h\cdot h + h)$$
+<p>Example with $n = 10$, $h = 20$: one set is $200+400+20 = 620$. LSTM: 2480, GRU: 1860.</p>
+<h3>Limits of LSTM and GRU</h3>
+<ul>
+<li><b>Many parameters:</b> longer training, more memory, and a higher risk of <b>overfitting</b>.</li>
+<li><b>Hard to interpret:</b> it is difficult to understand what the gates do.</li>
+<li><b>Not parallel:</b> they read one word after another. $h_t$ can only be calculated after $h_{t-1}$.</li>
+<li><b>Vanishing or exploding gradients</b> are still possible with very long sequences or very deep networks.</li>
+</ul>
 
 <h2>Sequence to sequence, and its problem</h2>
-<p>For translation, an <b>encoder</b> RNN reads the English sentence. Its last hidden state is the <b>context vector</b> $c$. A <b>decoder</b> RNN writes the French sentence from it.</p>
+<p><b>Sequence-to-sequence</b> (seq2seq) means: a sequence goes in, another sequence comes out. Examples: translation, summary of a text, chatbots, a sentence that describes an image.</p>
+<p>For translation, an <b>encoder</b> RNN reads the English sentence. Its last hidden state is the <b>context vector</b> $c$. A <b>decoder</b> RNN writes the French sentence from it. It begins with a special word [START], uses every word it wrote as the next input, and ends when it writes [STOP].</p>
 <div class="table"><table>
 <tr><th>Part</th><th>Without attention</th><th>With attention</th></tr>
 <tr><td>Encoder</td><td>$h_i = e(x_i, h_{i-1})$</td><td>the same, but keep <b>all</b> $h_i$</td></tr>
@@ -32,6 +48,11 @@ $$\begin{aligned}R_t &= \sigma(W_{xr}x_t + W_{hr}h_{t-1} + b_r)\\ Z_t &= \sigma(
 <tr><td>Decoder</td><td>$s_j = d(y_{j-1}, s_{j-1}, c)$</td><td>$s_j = d(y_{j-1}, s_{j-1}, c_j)$</td></tr>
 </table></div>
 <p>Here $y_{j-1}$ is the word that was written last, and $s_j$ is the state of the decoder.</p>
+<details><summary>The three versions of the decoder in formulas</summary>
+<p>1. No extra context. The decoder only starts with $s_0 = h_m$:</p>$$s_j = \tanh\left(W\begin{bmatrix}y_{j-1}\\s_{j-1}\end{bmatrix}+b\right)$$
+<p>2. The same context $c = h_m$ in every step:</p>$$s_j = \tanh\left(W\begin{bmatrix}y_{j-1}\\s_{j-1}\\c\end{bmatrix}+b\right)$$
+<p>3. With attention: the same formula, but with a new $c_j$ in every step.</p>
+<p>The big brackets mean: write the vectors below each other to get one long vector.</p></details>
 <div class="box trap"><b>The bottleneck</b><p>The whole sentence, short or 50 words long, must fit into one vector $c$. The beginning of long sentences is lost.</p></div>
 
 <h2>Attention: look at the important parts</h2>
@@ -47,7 +68,18 @@ $$\begin{aligned}R_t &= \sigma(W_{xr}x_t + W_{hr}h_{t-1} + b_r)\\ Z_t &= \sigma(
 <li><b>Additive</b> (Bahdanau): a tiny network with trainable $v$ and $W$: $\;e_i = v^T\tanh(W[h_i; s])$. The sign $[h_i;s]$ means: write both vectors below each other.</li>
 <li><b>Scaled dot product</b> (modern): $\;e_i = \dfrac{h_i\cdot s}{\sqrt D}$. Nothing to learn in this step, and very fast as a matrix product.</li>
 </ul>
-<div class="box"><b>Worked example</b><p>Three encoder states with one number each, $h = (4, 2, -1)$. The scores are $e = (2, 1, 0)$.</p><p>Softmax: $\alpha = (0.67, 0.24, 0.09)$. Context: $c = 0.67\cdot4 + 0.24\cdot2 - 0.09\cdot1 = 3.07$.</p><p>Mostly the first word, a little of the second one.</p></div>
+<div class="box"><b>Worked example</b><p>Three encoder states with one number each, $h = (4, 2, -1)$. The scores are $e = (2, 1, 0)$.</p><p>Softmax: $\alpha = (0.665, 0.245, 0.090)$. Context: $c = 0.665\cdot4 + 0.245\cdot2 - 0.090\cdot1 = 3.06$.</p><p>Mostly the first word, a little of the second one.</p></div>
+<h3>What do the attention weights show?</h3>
+<p>Write the weights of a translation as a table: one row for each output word, one column for each input word. Example: "the red car" → "la voiture rouge".</p>
+<div class="table"><table>
+<tr><th></th><th>the</th><th>red</th><th>car</th></tr>
+<tr><td>la</td><td><b>0.9</b></td><td>0.0</td><td>0.1</td></tr>
+<tr><td>voiture</td><td>0.0</td><td>0.1</td><td><b>0.9</b></td></tr>
+<tr><td>rouge</td><td>0.0</td><td><b>0.9</b></td><td>0.1</td></tr>
+</table></div>
+<p>If the word order is the same in both languages, the large weights are on the <b>diagonal</b>. In French the adjective comes after the noun, so here two weights are <b>not</b> on the diagonal. Nobody tells the network this: it learns it from examples.</p>
+<figure class="widget" data-widget="align"></figure>
+<p>Attention does not use the positions of the $h_i$. It treats them as a set without order. So the input does not have to be a sentence: any set of vectors is possible, for example parts of an image.</p>
 <h3>Two extreme cases</h3>
 <ul>
 <li>One weight is 1 and all others are 0: attention takes exactly one value. That is like looking up <b>one entry in a database</b>.</li>
@@ -59,6 +91,12 @@ $$\begin{aligned}R_t &= \sigma(W_{xr}x_t + W_{hr}h_{t-1} + b_r)\\ Z_t &= \sigma(
 <ol><li>Score each place against the decoder state: $e_{x,y} = \text{align}(s, z_{x,y})$, shape $H\times W$.</li><li>Softmax over <b>all</b> places. The weights are a "heat map" that shows where the network looks.</li><li>Weighted sum of the vectors: one context vector with $D$ numbers.</li><li>The decoder writes one word. Then repeat with the new state.</li></ol>
 <p>When it writes "dog", the weights are large around the dog. For calculation, the map is stretched into a table with $N = H\cdot W$ rows and $D$ columns, the same form as a sentence with $N$ words.</p>
 
+<h2>First: words become vectors</h2>
+<p>A computer cannot calculate with words. So a text is cut into <b>tokens</b> (words or pieces of words), and every token gets a list of $D$ numbers, its <b>embedding</b>. The numbers are learned. Words with a similar meaning get similar vectors, for example "cat" and "dog".</p>
+<p><b>The problem:</b> this first embedding is always the same, but the meaning depends on the neighbours. A "bank" can be a place for money or the side of a river. <b>The idea of attention:</b> look at the other words and calculate what must be <b>added</b> to the vector, so that it points to the correct meaning:</p>
+$$E' = E + \Delta E$$
+<p>In "the bank of the river", the word "river" gives information to "bank". Attention calculates this $\Delta E$.</p>
+
 <h2>Query, key and value</h2>
 <p>Modern attention uses three roles. Think of a library:</p>
 <ul>
@@ -66,11 +104,12 @@ $$\begin{aligned}R_t &= \sigma(W_{xr}x_t + W_{hr}h_{t-1} + b_r)\\ Z_t &= \sigma(
 <li><b>Key $K$:</b> the label on each book, which I compare with my query.</li>
 <li><b>Value $V$:</b> the content of the book, which I take home.</li>
 </ul>
-<p>A normal library gives you one book. Attention gives you a <b>mix</b> of all books: much from the ones that fit well, little from the others.</p>
+<p>A normal library gives you one book. Attention gives you a <b>mix</b> of all books: much from the ones that fit well, little from the others. In the lecture this is called a <b>dictionary look-up</b> with pairs $(k_1,v_1),\dots,(k_m,v_m)$.</p>
+<p>Short version for the exam: the <b>query matches</b> others, the <b>key is matched</b>, the <b>value is averaged</b> with the weights.</p>
 $$\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
 <ul>
 <li>$QK^T$: compare each query with each key (dot product). A large number means that they fit.</li>
-<li>$\sqrt{d_k}$: with long vectors the dot products get very large. Then softmax gives almost only 0 and 1, and its gradient is nearly 0. Dividing keeps the numbers moderate.</li>
+<li>$\sqrt{d_k}$: with long vectors the dot products get very large. Then softmax gives almost only 0 and 1, and its gradient is nearly 0. Dividing keeps the numbers moderate. Example: softmax of $(10,20,30)$ is $(0.00, 0.00, 1.00)$, but softmax of $(1,2,3)$ is $(0.09, 0.24, 0.67)$.</li>
 <li>softmax: weights that add up to 1, for each query (row by row).</li>
 <li>times $V$: the weighted mix.</li>
 </ul>
@@ -82,15 +121,32 @@ $$\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$
 <tr><td>3. Weights</td><td>softmax in each row</td><td>$M\times N$, each row adds up to 1</td></tr>
 <tr><td>4. Output</td><td>weights times $V$</td><td>$(M\times N)(N\times d_v) = M\times d_v$: one vector for each query</td></tr>
 </table></div>
+<div class="box trap"><b>Careful: rows or columns?</b><p>Here every word is a <b>row</b>. Then the scores are $QK^T$ and softmax goes over each <b>row</b>. Some pictures in the lecture write every word as a <b>column</b> and show $KQ^T$. Then softmax goes over each <b>column</b>. The result is the same. The rule is always: <b>the weights of one query add up to 1.</b></p></div>
 <h3>Self-attention</h3>
 <p>In <b>self-attention</b>, $Q$, $K$ and $V$ all come from the same input: $Q = XW_Q$, $K = XW_K$, $V = XW_V$. The three weight matrices are learned. So each word asks all words of its own sentence: "Who is important for me?"</p>
-<p>Example: a "mole" can be an animal, a spot on the skin, a unit in chemistry, or a spy. The first embedding is always the same. Self-attention adds information from the neighbours and moves the vector to the correct meaning.</p>
+<p>How did we get here? Step by step, attention became more flexible:</p>
+<div class="table"><table>
+<tr><th>Version</th><th>Query</th><th>Key</th><th>Value</th></tr>
+<tr><td>Attention in an RNN</td><td>decoder state $s$</td><td>the inputs $x$ (or $h$)</td><td>the same inputs</td></tr>
+<tr><td>General attention layer</td><td>comes from outside</td><td>$K = XW_K$</td><td>$V = XW_V$</td></tr>
+<tr><td>Self-attention</td><td>$Q = XW_Q$</td><td>$K = XW_K$</td><td>$V = XW_V$</td></tr>
+</table></div>
+<p>With separate matrices, a word can ask for something different from what it offers. An example: a noun asks "is there an adjective before me?" (query), and an adjective says "I am an adjective" (key). That is why the largest score is often <b>not</b> between a word and itself.</p>
 <figure class="widget" data-widget="attention"></figure>
 <div class="box"><b>Worked example</b><p>Three words with 2 numbers each. To keep it simple, $Q=K=V=X$, so $d_k = 2$.</p>
 $$X = \begin{pmatrix}1&0\\0&1\\1&1\end{pmatrix}\qquad QK^T = \begin{pmatrix}1&0&1\\0&1&1\\1&1&2\end{pmatrix}$$
 <p>First row divided by $\sqrt2$: $(0.71, 0, 0.71)$. Softmax: $(0.40, 0.20, 0.40)$.</p>
 <p>New vector of word 1: $0.40\cdot(1,0) + 0.20\cdot(0,1) + 0.40\cdot(1,1) = (0.80, 0.60)$.</p>
 <p>Before, word 1 was $(1,0)$. Now it also contains something from its neighbours.</p></div>
+<div class="box"><b>Worked example with weight matrices</b><p>Two words, and now the three matrices are different:</p>
+$$X = \begin{pmatrix}1&2\\0&1\end{pmatrix},\quad W_Q = \begin{pmatrix}1&0\\0&1\end{pmatrix},\quad W_K = \begin{pmatrix}0&1\\1&0\end{pmatrix},\quad W_V = \begin{pmatrix}1&1\\0&2\end{pmatrix}$$
+<p><b>1. Q, K, V:</b></p>
+$$Q = \begin{pmatrix}1&2\\0&1\end{pmatrix},\quad K = \begin{pmatrix}2&1\\1&0\end{pmatrix},\quad V = \begin{pmatrix}1&5\\0&2\end{pmatrix}$$
+<p><b>2. Scores, 3. scale, 4. softmax in each row:</b></p>
+$$QK^T = \begin{pmatrix}4&1\\1&0\end{pmatrix}\;\xrightarrow{:\sqrt2}\;\begin{pmatrix}2.83&0.71\\0.71&0\end{pmatrix}\;\xrightarrow{\text{softmax}}\;\begin{pmatrix}0.893&0.107\\0.670&0.330\end{pmatrix}$$
+<p><b>5. Times V:</b></p>
+$$\begin{pmatrix}0.893&0.107\\0.670&0.330\end{pmatrix}\begin{pmatrix}1&5\\0&2\end{pmatrix} = \begin{pmatrix}0.893&4.68\\0.670&4.01\end{pmatrix}$$</div>
+<figure class="widget" data-widget="qkv"></figure>
 <pre><code>import torch
 
 def attention(Q, K, V, mask=None):
@@ -100,13 +156,14 @@ def attention(Q, K, V, mask=None):
     return torch.softmax(scores, dim=-1) @ V</code></pre>
 
 <h2>Masked attention: no cheating</h2>
-<p>GPT learns to predict the next word. If it could see the next word during training, it would simply copy it. So we set the scores of all future words to $-\infty$. Softmax makes them exactly 0. Switch on the mask in the animation above and look at the table: the upper right part becomes 0.</p>
+<p>GPT learns to predict the next word. Such a model is called <b>autoregressive</b>: it writes one word after another, and each new word depends on the words before. If it could see the next word during training, it would simply copy it. So we set the scores of all future words to $-\infty$. Softmax makes them exactly 0. Switch on the mask in the animation above and look at the table: the upper right part becomes 0.</p>
 <div class="box"><b>Worked example, now with the mask</b><p>The same three words as above. Scaled scores with mask, then softmax:</p>
 $$\begin{pmatrix}0.71&-\infty&-\infty\\0&0.71&-\infty\\0.71&0.71&1.41\end{pmatrix}\;\longrightarrow\;\begin{pmatrix}1&0&0\\0.33&0.67&0\\0.25&0.25&0.50\end{pmatrix}$$
 <p>Word 1 can only look at itself, so it stays $(1,0)$. Word 2 mixes words 1 and 2: $0.33\cdot(1,0)+0.67\cdot(0,1) = (0.33, 0.67)$. Word 3 is the last one and may look at everything.</p></div>
 
 <h2>Multi-head attention</h2>
-<p>One attention can look for one kind of relation. With $H$ <b>heads</b> we do it several times in parallel: one head can look at grammar, another at meaning. Each head works with smaller vectors of size $D_h = D/H$. At the end, the results are joined and multiplied by one more matrix $W_O$.</p>
+<p>One attention can look for one kind of relation. With $H$ <b>heads</b> we do it several times in parallel: one head can look at grammar, another at meaning. Each head works with smaller vectors of size $D_h = D/H$. At the end, the results are joined (<b>concatenated</b>) and multiplied by one more matrix $W_O$.</p>
+<p>In programs this is done in a clever way: calculate one large $Q$, $K$ and $V$ with matrices of size $D\times D$, and then cut each of them into $H$ slices of width $D_h$. So more heads do <b>not</b> need more parameters.</p>
 <div class="box"><b>Worked example: GPT-3</b><p>$D = 12{,}288$, $H = 96$ heads, so $D_h = 12288/96 = 128$. There are $L = 96$ layers.</p><p>Each layer has four matrices ($W_Q, W_K, W_V, W_O$) of size $D\times D$:</p>$$12288^2\cdot4\cdot96 \approx 58 \text{ billion weights}$$<p>That is about one third of all 175 billion weights in GPT-3.</p></div>
 <h3>One sentence on its way through GPT-3</h3>
 <p>$B$ = sentences in the batch, $T$ = tokens (word pieces) per sentence, $D$ = 12,288:</p>
@@ -125,25 +182,42 @@ $$\begin{pmatrix}0.71&-\infty&-\infty\\0&0.71&-\infty\\0.71&0.71&1.41\end{pmatri
 
 <h2>Positional encoding: where is the word?</h2>
 <p>Self-attention does not see the order. If you shuffle the words, you get the same vectors, only shuffled (it is <b>permutation equivariant</b>). But order matters in language. So we <b>add</b> a pattern to every word vector that depends on its position $k$:</p>
-$$P(k,2i) = \sin\left(\frac{k}{10000^{2i/d}}\right) \qquad P(k,2i+1) = \cos\left(\frac{k}{10000^{2i/d}}\right)$$
+$$P(k,2i) = \sin\left(\frac{k}{n^{2i/d}}\right) \qquad P(k,2i+1) = \cos\left(\frac{k}{n^{2i/d}}\right)$$
+<p>$k$ is the position of the word (0, 1, 2, …), $d$ is the length of the word vector, $i = 0, 1, \dots, \frac d2-1$ counts the pairs of sine and cosine, and $n$ is a fixed number. In the original paper $n = 10000$.</p>
+<div class="box"><b>Worked example</b><p>$d = 4$, $n = 10000$. For $i=0$ we divide by $10000^0 = 1$, for $i=1$ by $10000^{2/4} = 100$.</p>
+<p>Position $k=0$: $(\sin0,\cos0,\sin0,\cos0) = (0, 1, 0, 1)$<br>Position $k=3$: $(\sin3,\cos3,\sin0.03,\cos0.03) = (0.141, -0.990, 0.030, 1.000)$</p>
+<p>Use <b>radians</b> on your calculator. Then add this vector to the word vector.</p></div>
 <figure class="widget" data-widget="posenc"></figure>
 <div class="box easy"><b>In plain words</b><p>It is like a clock. The second hand moves quickly, the minute hand slowly, the hour hand very slowly. Together they show one exact time. Fast and slow waves together show one exact position.</p></div>
-<p>Positions can also be learned instead of calculated.</p>
+<p>Positions can also be learned instead of calculated. With the positions, the model is no longer permutation equivariant: the same word at another place gives other queries and keys.</p>
 
 <h2>The transformer</h2>
-<p>From the paper "Attention Is All You Need". There is no RNN inside.</p>
+<p>From the paper "Attention Is All You Need" (Vaswani and others, 2017). It has an encoder and a decoder, but no RNN inside. Two helpers are new:</p>
+<ul><li><b>Residual connection:</b> add the input of a step to its output, $y = x + f(x)$. The gradient has a direct way back (the slope of $x$ is 1), so very deep networks can learn.</li><li><b>Layer normalisation:</b> bring the numbers of each word vector to mean 0 and variance 1 (<a href="#/l/07-1">lecture 07-1</a>).</li></ul>
+<figure class="widget" data-widget="transformer"></figure>
 <h3>Encoder block</h3>
 <ol><li>Word embedding + positional encoding (only once, at the start)</li><li>Multi-head self-attention</li><li>Residual connection (add the input again) and layer normalisation</li><li>MLP, for each word separately</li><li>Residual connection and layer normalisation</li></ol>
-<p>Only the attention step mixes information between words. All other steps treat each word alone.</p>
+<p>This block is repeated $N$ times. Only the attention step mixes information between words. All other steps treat each word alone.</p>
+<pre><code>class EncoderBlock(nn.Module):
+    def __init__(self, D, H):
+        super().__init__()
+        self.att = nn.MultiheadAttention(D, H, batch_first=True)
+        self.mlp = nn.Sequential(nn.Linear(D, 4 * D), nn.ReLU(), nn.Linear(4 * D, D))
+        self.n1, self.n2 = nn.LayerNorm(D), nn.LayerNorm(D)
+
+    def forward(self, x):                      # x: (batch, words, D)
+        a, _ = self.att(x, x, x)               # self-attention: Q = K = V = x
+        x = self.n1(x + a)                     # residual connection + layer norm
+        return self.n2(x + self.mlp(x))</code></pre>
 <h3>Decoder block</h3>
-<ol><li><b>Masked</b> self-attention over the words written so far</li><li><b>Cross-attention:</b> the query comes from the decoder, key and value come from the encoder</li><li>MLP. After the last block: a linear layer and softmax to choose the next word</li></ol>
-<p>Around each step there are again residual connections and layer normalisation.</p>
+<ol><li><b>Masked</b> self-attention over the words written so far</li><li><b>Cross-attention:</b> the query comes from the decoder, key and value come from the encoder</li><li>MLP. After the last block: a linear (fully connected) layer and softmax to choose the next word</li></ol>
+<p>Around each step there are again residual connections and layer normalisation. Cross-attention is the only place where the information of the encoder comes into the decoder.</p>
 <div class="table"><table>
 <tr><th></th><th>RNN / LSTM</th><th>Transformer</th></tr>
 <tr><td>Reads</td><td>one word after another</td><td>all words at once</td></tr>
 <tr><td>Parallel?</td><td>no</td><td>yes</td></tr>
-<tr><td>Long sentences</td><td>difficult</td><td>good</td></tr>
-<tr><td>Order</td><td>automatic</td><td>needs positional encoding</td></tr>
+<tr><td>Long sentences</td><td>simple RNN: bad, LSTM: quite good</td><td>very good, every word sees every other word directly</td></tr>
+<tr><td>Input</td><td>must be an ordered sequence</td><td>any set, or a sequence with positional encoding</td></tr>
 <tr><td>Memory</td><td>small</td><td>large: $N\times N$ attention table for each head</td></tr>
 </table></div>
 <h3>Self-attention inside a CNN</h3>
@@ -151,7 +225,8 @@ $$P(k,2i) = \sin\left(\frac{k}{10000^{2i/d}}\right) \qquad P(k,2i+1) = \cos\left
 <ol><li>The feature map $H\times W\times C$ gives $Q$, $K$ and $V$ through three $1\times1$ convolutions.</li><li>Every place is compared with every place: a table of $(H\cdot W)\times(H\cdot W)$.</li><li>The result is brought back to $C$ channels and added to the input (residual connection).</li></ol>
 <p>The table gets very large. A $64\times64$ map has 4096 places, so the table has $4096^2 \approx 16.8$ million numbers. That is why it is used on small feature maps.</p>
 <h3>Vision transformer</h3>
-<p>It uses the same encoder for images. Cut the image into small squares (patches) and treat each patch like a word. An image of $224\times224$ with patches of $16\times16$ gives $14\cdot14 = 196$ "words". No convolution backbone is needed.</p>
+<p>For describing an image there are three generations: (1) CNN + RNN, (2) CNN + transformer encoder and decoder, (3) <b>vision transformer</b> + transformer decoder, without a CNN.</p>
+<p>The vision transformer uses the same encoder for images. Cut the image into small squares (patches) and treat each patch like a word. The smallest possible patch is one pixel. An image of $224\times224$ with patches of $16\times16$ gives $14\cdot14 = 196$ "words". No convolution backbone is needed.</p>
 <div class="box keep"><b>Four types of attention</b><p><b>General (cross):</b> the query comes from another sequence. <b>Self:</b> query, key and value come from the same sequence. <b>Masked:</b> the future is hidden. <b>Multi-head:</b> several attentions in parallel.</p></div>`,
   practice: [
     { q: String.raw`<p>LSTM with numbers: $F = 0.9$, $I = 0.5$, $O = 1$, $C_{t-1} = 2$, $\tilde C_t = -0.6$. Calculate $C_t$ and $h_t$. ($\tanh(1.5) = 0.905$)</p>`, hints: ['Keep a part of the old memory, then add a part of the candidate.'], a: String.raw`<p>$C_t = 0.9\cdot2 + 0.5\cdot(-0.6) = 1.8 - 0.3 = 1.5$. $h_t = 1\cdot\tanh(1.5) = 0.905$.</p>` },
@@ -160,6 +235,24 @@ $$P(k,2i) = \sin\left(\frac{k}{10000^{2i/d}}\right) \qquad P(k,2i+1) = \cos\left
     { q: '<p>Why does a transformer need positional encoding, but an RNN does not?</p>', hints: ['How does each of them read a sentence?'], a: '<p>An RNN reads word by word, so the order is part of the calculation. Self-attention sees all words at once as a set. If you shuffle the input, the output is only shuffled in the same way. The positional encoding adds the missing information about the order.</p>' },
     { q: String.raw`<p>GRU with numbers: $h_{t-1} = 0.8$, $\tilde h_t = -0.4$. Calculate $h_t$ for $Z_t = 1$, $Z_t = 0$ and $Z_t = 0.75$. What does each case mean?</p>`, hints: [String.raw`$h_t = Z_t h_{t-1} + (1-Z_t)\tilde h_t$`], a: String.raw`<p>$Z_t=1$: 0.8, everything old is kept. $Z_t=0$: −0.4, only the new candidate. $Z_t=0.75$: $0.6 - 0.1 = 0.5$, mostly the old state.</p>` },
     { q: String.raw`<p>A CNN gives a feature map of $7\times7\times512$ for an image. The decoder state is one query of size 512. Give the shape of the scores, of the attention weights and of the context vector. What do the weights add up to?</p>`, hints: ['Every place in the 7 × 7 map is like one word.'], a: String.raw`<p>Stretch the map: $49\times512$. Scores: 49 numbers (or $7\times7$). Weights: the same shape, and all 49 add up to 1. Context vector: 512 numbers.</p>` },
+    { q: '<p>A model has an input of size 50 and a hidden state of size 100. How many parameters does the recurrent cell have as an Elman cell, as a GRU and as an LSTM (without the output layer)?</p>', hints: ['One set of weights: n·h + h·h + h.'], a: '<p>One set: 5000 + 10,000 + 100 = 15,100. Elman: 15,100. GRU: 3 sets = 45,300. LSTM: 4 sets = 60,400.</p>' },
+    { q: String.raw`<p>One query $q = (2, 0)$, two keys $k_1 = (1, 1)$ and $k_2 = (0, 3)$, two values $v_1 = 10$ and $v_2 = 20$. Calculate the scaled scores ($d_k = 2$), the weights and the output.</p>`, hints: [String.raw`$q\cdot k_1 = 2$, $q\cdot k_2 = 0$. Divide by $\sqrt2$.`, String.raw`$e^{1.414} = 4.11$`], a: String.raw`<p>Scores $(2, 0)$, scaled $(1.414, 0)$. Weights: $\frac{4.11}{4.11+1} = 0.804$ and $0.196$. Output: $0.804\cdot10+0.196\cdot20 = 11.96$.</p>` },
+    { q: String.raw`<p>Positional encoding with $d = 4$ and $n = 100$. Calculate the vector for the position $k = 5$ (radians).</p>`, hints: [String.raw`$i=0$: divide by 1. $i=1$: divide by $100^{2/4} = 10$.`], a: String.raw`<p>$(\sin5, \cos5, \sin0.5, \cos0.5) = (-0.959, 0.284, 0.479, 0.878)$.</p>` },
+  ],
+  ask: [
+    ['Name the three gates of an LSTM and explain what they do. Write down the update of the cell state.', String.raw`Forget gate: how much of the old cell state is kept. Input gate: how much of the candidate is written. Output gate: how much of the cell state is shown as hidden state. $C_t = F_t\odot C_{t-1}+I_t\odot\tilde C_t$ and $h_t = O_t\odot\tanh(C_t)$.`],
+    ['Why does an LSTM reduce the vanishing gradient problem?', String.raw`The cell state is changed only by a multiplication with the forget gate and an addition. If $F_t\approx1$, the gradient goes back through many time steps almost unchanged. In a simple RNN it is multiplied by $W_{hh}$ and a tanh slope in every step.`],
+    ['Compare LSTM and GRU.', 'LSTM: three gates (forget, input, output), a separate cell state, four sets of weights. GRU: two gates (reset, update), no separate cell state, three sets of weights, so it is smaller and faster. Both remember longer than a simple RNN, but both work sequentially.'],
+    ['Name disadvantages of LSTMs and GRUs.', 'More parameters than a simple RNN: more memory, longer training, risk of overfitting. Hard to interpret. No parallel calculation, because each step needs the last hidden state. Vanishing or exploding gradients are still possible for very long sequences.'],
+    ['What is the problem of the classic encoder-decoder model, and how does attention solve it?', 'The whole input must fit into one context vector of fixed size, so information of long sequences is lost. Attention keeps all encoder states and calculates a new context vector for each output step: a weighted sum of all encoder states. The weights show which inputs are important now.'],
+    ['Explain the formula of scaled dot-product attention.', String.raw`$\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$. $QK^T$ compares every query with every key. The division by $\sqrt{d_k}$ keeps the scores moderate, otherwise softmax is almost one-hot and its gradient is nearly 0. Softmax gives weights that add up to 1 for each query. Then the values are added with these weights.`],
+    ['What is the difference between general (cross) attention and self-attention?', 'In self-attention, query, key and value are calculated from the same input sequence. In general or cross-attention the query comes from another source, for example from the decoder, while keys and values come from the encoder.'],
+    ['Why do we need masked self-attention? How is it done?', String.raw`In autoregressive models such as GPT, the model must not see future words during training, otherwise it would simply copy them. The scores of all future positions are set to $-\infty$ before softmax, so their weights become 0.`],
+    ['What is multi-head attention, and what is the advantage?', String.raw`Several attention calculations in parallel, each with its own query, key and value projections of size $D_h = D/H$. The outputs are joined and multiplied by $W_O$. Every head can learn another kind of relation between words.`],
+    ['What does "self-attention is permutation equivariant" mean, and why is positional encoding necessary?', 'If you change the order of the input vectors, the outputs change their order in the same way, but their values stay the same. So the model does not know the word order. Positional encoding adds a vector to each word that depends on its position, for example sine and cosine waves with different frequencies.'],
+    ['Describe the encoder block and the decoder block of the Transformer.', 'Encoder block: multi-head self-attention, residual connection, layer norm, MLP, residual connection, layer norm. Decoder block: masked multi-head self-attention, then cross-attention over the encoder output (query from the decoder, key and value from the encoder), then an MLP, each with residual connection and layer norm. At the end of the decoder: linear layer and softmax. Both blocks are repeated N times.'],
+    ['Compare RNNs and Transformers.', 'RNN: works step by step, needs an ordered sequence, no parallel calculation, long dependencies are difficult. Transformer: sees all positions at once, works in parallel, good with long sequences, but needs positional encoding and much memory for the N × N attention tables.'],
+    ['How does a vision transformer work?', 'The image is cut into patches. Each patch is turned into a vector, a positional encoding is added, and the patches go like words through a Transformer encoder. No convolutional backbone is needed.'],
   ],
   quiz: [
     { q: 'What does the forget gate of an LSTM decide?', o: ['How much of the old cell state is kept', 'How much new information is written', 'How much of the memory is shown', 'How many layers are used'], why: 'F = 1 keeps everything, F = 0 erases the memory.' },
@@ -173,5 +266,7 @@ $$P(k,2i) = \sin\left(\frac{k}{10000^{2i/d}}\right) \qquad P(k,2i+1) = \cos\left
     { q: 'What does a vision transformer use as "words"?', o: ['Small patches of the image', 'The file name', 'Feature maps from a CNN, always', 'Bounding boxes'], why: 'The image is cut into patches, and each patch becomes one token.' },
     { q: 'All attention weights are equal. What does attention calculate?', o: ['The average of all values', 'The largest value', 'Exactly one value', 'Zero'], why: 'Equal weights 1/m give the simple mean, like average pooling. A single weight of 1 picks exactly one value.' },
     { q: 'What is trained in additive (Bahdanau) attention to calculate the scores?', o: ['A small network with a matrix W and a vector v', 'Only the softmax', 'The square root of D', 'The positions of the words'], why: 'The scaled dot product has no weights in the score itself. There, the matrices for Q, K and V are learned.' },
+    { q: 'You double the number of heads, but D stays the same. What happens to the number of weights in the attention layer?', o: ['It stays the same', 'It doubles', 'It becomes four times larger', 'It becomes half'], why: 'The matrices for Q, K, V and O are D × D. They are only cut into more, thinner slices.' },
+    { q: 'What does a residual connection do?', o: ['It adds the input of a step to its output', 'It removes the smallest weights', 'It connects the encoder with the loss', 'It hides future words'], why: 'y = x + f(x). The gradient has a direct way back, which helps very deep networks.' },
   ],
 });

@@ -24,13 +24,19 @@
         R`<p>$H = [[2&0&0\\0&6&0\\0&0&-2]]$. The eigenvalues are 2, 6 and $-2$: positive and negative, so it is a saddle point.</p>`],
     ] },
     { title: 'Backpropagation with ReLU and softmax', intro: R`<p>A network has 2 inputs, 2 hidden neurons (ReLU) and 2 outputs with softmax and cross-entropy. There are no biases. The second class is correct.</p>$$x = [[1\\-1]],\; W^{(1)} = [[1&0.5\\0&-0.5]],\; W^{(2)} = [[1&0\\0.5&0.5]]$$<p>(For two scores with difference 1, softmax gives 0.731 and 0.269. $\ln 0.269 = -1.313$)</p>`, parts: [
-      ['Calculate the forward pass.', 5,
+      ['Calculate the forward pass.', 4,
         R`<p>$z^{(1)} = [[1\\0.5+0.5]] = [[1\\1]]$, $h = [[1\\1]]$, $z^{(2)} = [[1+0.5\\0+0.5]] = [[1.5\\0.5]]$, $\hat y = [[0.731\\0.269]]$.</p>`],
-      ['Calculate the loss.', 2, R`<p>$L = -\ln 0.269 = 1.313$.</p>`],
-      [R`Calculate $\delta^{(2)}$ and $\frac{\partial L}{\partial W^{(2)}}$.`, 4,
+      ['Calculate the loss.', 1, R`<p>$L = -\ln 0.269 = 1.313$.</p>`],
+      [R`Calculate $\delta^{(2)}$ and $\frac{\partial L}{\partial W^{(2)}}$.`, 3,
         R`<p>$\delta^{(2)} = \hat y-y = [[0.731\\-0.731]]$. $\frac{\partial L}{\partial W^{(2)}} = h\,\delta^{(2)T} = [[0.731&-0.731\\0.731&-0.731]]$.</p>`],
-      [R`Calculate $\delta^{(1)}$ and $\frac{\partial L}{\partial W^{(1)}}$.`, 4,
+      [R`Calculate $\delta^{(1)}$ and $\frac{\partial L}{\partial W^{(1)}}$.`, 3,
         R`<p>$\delta^{(1)} = W^{(2)}\delta^{(2)}\odot[[1\\1]] = [[0.731\\0.3655-0.3655]] = [[0.731\\0]]$.</p><p>$\frac{\partial L}{\partial W^{(1)}} = x\,\delta^{(1)T} = [[0.731&0\\-0.731&0]]$.</p>`],
+      ['Write the backward pass of this network in NumPy for a batch. Given are <code>X</code>, <code>H</code> (after ReLU), the probabilities <code>P</code>, the one-hot labels <code>Y</code> and <code>W2</code>. One row is one sample, and the loss is the average.', 4,
+        R`<pre><code>m = X.shape[0]
+D2 = P - Y                       # error at the output
+dW2 = H.T @ D2 / m
+D1 = (D2 @ W2.T) * (H > 0)       # back through W2 and ReLU
+dW1 = X.T @ D1 / m</code></pre><p>Points: error at the output (1), both gradients as "input transposed times error" (1), error of the hidden layer with the slope of ReLU (1), average over the batch (1).</p>`],
     ] },
     { title: 'A good start for the weights', parts: [
       ['A neuron has 100 inputs with variance 1 and mean 0. All weights are drawn with variance 1, and the bias is 0. What are the variance and the standard deviation of $z$? What happens after a tanh function?', 5,
@@ -86,10 +92,13 @@
         R`<p>Step 1: $\nabla f = (4, 8)$, so $(2-0.4,\; 1-0.8) = (1.6,\; 0.2)$.</p><p>Step 2: $\nabla f = (3.2, 1.6)$, so $(1.28,\; 0.04)$.</p>`],
       [R`What happens with $\alpha = 0.3$? Look at both coordinates.`, 4,
         R`<p>$x_1$ is multiplied by $1-0.6 = 0.4$ in every step: it goes to 0. $x_2$ is multiplied by $1-2.4 = -1.4$: it changes its sign and gets larger every time. The method diverges.</p>`],
-      ['Why do we go against the gradient and not along it?', 2,
-        '<p>The gradient points in the direction where the function grows fastest. We want to make the loss smaller, so we take the opposite direction.</p>'],
-      [R`Is the point $(0,0)$ a global minimum? Explain.`, 2,
-        R`<p>Yes. The gradient is 0 there, and the Hessian has the eigenvalues 2 and 8 everywhere. So $f$ is convex and the critical point is a global minimum.</p>`],
+      [R`Write a Python function <code>momentum(grad, x, alpha, beta, steps)</code>. <code>grad</code> is a function that gives the gradient at a point. The function returns the last point.`, 4,
+        R`<pre><code>def momentum(grad, x, alpha, beta, steps):
+    z = np.zeros_like(x, dtype=float)
+    for _ in range(steps):
+        z = beta * z - alpha * grad(x)
+        x = x + z
+    return x</code></pre><p>Points: start with $z = 0$ (1), loop (1), update of $z$ with both parts and the minus sign (1), new point (1).</p>`],
     ] },
     { title: 'Cross-entropy and probabilities', parts: [
       ['What is the difference between a multi-class and a multi-label problem? Which output activation do you use for each?', 3,

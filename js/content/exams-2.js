@@ -46,12 +46,16 @@
         '<p>The training loss keeps falling, but the validation loss stops falling or goes up again. The gap between the curves grows.</p>'],
       [R`$w = 3$, $\alpha = 0.1$, $\lambda = 20$, $m = 200$. The average data gradient is $-0.4$. Calculate the new weight with L2 regularisation.`, 4,
         R`<p>$w \leftarrow (1-\frac{\alpha\lambda}{m})w-\alpha\nabla L = (1-0.01)\cdot3+0.1\cdot0.4 = 2.97+0.04 = 3.01$.</p>`],
-      ['Compare L1 and L2: what happens to the weights, and when would you use L1?', 3,
+      ['Compare L1 and L2: what happens to the weights, and when would you use L1?', 2,
         '<p>L2 makes all weights smaller, but normally not exactly 0. L1 makes many weights exactly 0, so it selects features. Use L1 if you think that only a few features are useful.</p>'],
-      [R`A layer gives $h = (1, 4, 2, 5)$. Inverted dropout with $p = 0.25$ uses the mask $(1, 0, 1, 1)$. Give the output in training and at test time.`, 4,
+      [R`A layer gives $h = (1, 4, 2, 5)$. Inverted dropout with $p = 0.25$ uses the mask $(1, 0, 1, 1)$. Give the output in training and at test time.`, 3,
         R`<p>Training: $\frac{1}{1-0.25} = 1.333$, so $(1.33,\; 0,\; 2.67,\; 6.67)$. Test time: no dropout and no scaling, so $(1, 4, 2, 5)$.</p>`],
-      ['Explain early stopping.', 2,
-        '<p>Watch the validation loss during training. If it has not improved for some epochs, stop, and use the weights from the best epoch.</p>'],
+      ['Write a NumPy function <code>dropout(H, p, training)</code> for inverted dropout. <code>p</code> is the share of neurons that are switched off.', 4,
+        R`<pre><code>def dropout(H, p, training):
+    if not training:
+        return H
+    mask = np.random.rand(*H.shape) >= p
+    return H * mask / (1 - p)</code></pre><p>Points: no change at test time (1), random mask with the shape of H (1), correct side of $p$ (1), scaling with $\frac{1}{1-p}$ (1).</p>`],
     ] },
     { title: 'LSTM and GRU', parts: [
       ['Name the three gates of an LSTM and explain what each one does.', 3,
@@ -126,7 +130,7 @@
       [R`Calculate the output for stride 1 and no padding (as in a CNN, without turning the kernel).`, 6,
         R`<p>The output is $3\times3$. For example, top left: $1\cdot2+0\cdot0-1\cdot1+1\cdot1 = 2$.</p>$$[[2&-1&3\\4&-1&-1\\-1&2&2]]$$`],
       [R`Apply $2\times2$ max pooling with stride 2 to $I$.`, 3, R`<p>$[[2&3\\3&1]]$</p>`],
-      [R`An image has $28\times28$ pixels. The kernel is $5\times5$, padding 2, stride 2. What is the output size?`, 3,
+      [R`An image has $28\times28$ pixels. The kernel is $5\times5$, padding 2 on each side, stride 2. What is the output size?`, 3,
         R`<p>$\left\lfloor\frac{28+4-5}{2}\right\rfloor+1 = \lfloor13.5\rfloor+1 = 14$, so $14\times14$.</p>`],
       [R`A layer has 16 input channels and 32 filters of size $5\times5$. How many parameters does it have?`, 3,
         R`<p>$5\cdot5\cdot16\cdot32+32 = 12{,}800+32 = 12{,}832$.</p>`],

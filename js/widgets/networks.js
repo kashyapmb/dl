@@ -1,6 +1,6 @@
 /* Live training playground and the step-by-step backpropagation animation */
 (function (DL) {
-  const { h, s, svg, fmt, slider, select, button, frame, stats, say, stepper, loop, css } = DL.ui, M = DL.math;
+  const { h, s, svg, fmt, slider, select, button, frame, stats, say, stepper, legend, loop, css } = DL.ui, M = DL.math;
 
   DL.widget('playground', (root, opts) => {
     const v = { data: 'ring', hidden: 6, act: 'tanh', lr: 0.5 }, SIZE = 300, CELL = 10;
@@ -31,6 +31,8 @@
   const POS = { x1: [50, 60], x2: [50, 200], h1: [215, 60], h2: [215, 200], y: [390, 130] };
   const EDGES = [['x1', 'h1', '0.5'], ['x1', 'h2', '−0.2'], ['x2', 'h1', '0.25'], ['x2', 'h2', '0.4'], ['h1', 'y', '0.6'], ['h2', 'y', '0.5']];
   const NEW = ['0.551', '−0.158', '0.352', '0.485', '0.685', '0.560'];
+  const GRADS = ['−0.51', '−0.425', '−1.02', '−0.85', '−0.85', '−0.595'];
+  const PHASES = [['Forward', 'fwd', 1, 3], ['Loss', 'back', 4, 4], ['Backward', 'back', 5, 8], ['Update', 'ok', 9, 9], ['Forward again', 'fwd', 10, 10]];
   const STEPS = [
     { on: ['x1', 'x2'], show: 0, t: 'Start. The inputs are x₁ = 1 and x₂ = 2, and the correct answer is y = 2. Every line has a weight. Hidden neurons use ReLU. Biases: h₁ has 0, h₂ has 0.1, the output has 0.2.' },
     { on: ['h1'], edges: [0, 2], show: 1, t: 'Forward: h₁ = ReLU(0.5·1 + 0.25·2 + 0) = ReLU(1.0) = 1.0' },
@@ -42,22 +44,24 @@
     { back: true, on: ['h1', 'h2'], edges: [4, 5], show: 6, t: 'Send the error back through the old weights: δ₁ = 0.6·(−0.85)·1 = −0.51 and δ₂ = 0.5·(−0.85)·1 = −0.425. The "·1" is the slope of ReLU.' },
     { back: true, on: ['x1', 'x2', 'h1', 'h2'], edges: [0, 1, 2, 3], show: 6, t: 'Gradient of a first-layer weight = input × δ. For x₁: −0.51 and −0.425. For x₂ (it is 2): −1.02 and −0.85.' },
     { on: [], edges: [0, 1, 2, 3, 4, 5], show: 7, t: 'Update with learning rate 0.1: new weight = old weight − 0.1 × gradient. All gradients are negative, so all weights go up. The biases are updated in the same way (their gradient is δ).' },
-    { on: ['x1', 'x2', 'h1', 'h2', 'y'], edges: [0, 1, 2, 3, 4, 5], show: 8, t: 'Forward again with the new weights and biases:ŷ = 1.714. The loss fell from 0.361 to 0.041. The network learned something!' },
+    { on: ['x1', 'x2', 'h1', 'h2', 'y'], edges: [0, 1, 2, 3, 4, 5], show: 8, t: 'Forward again with the new weights and biases: ŷ = 1.714. The loss fell from 0.361 to 0.041. The network learned something!' },
   ];
   DL.widget('backprop', (root) => {
-    const pic = h('div'), text = say();
+    const pic = h('div'), text = say(), phases = h('ol', { class: 'phases' });
     const show = (n) => {
-      const st = STEPS[n], k = st.show, dir = st.back ? 'back' : 'fwd', val = { x1: '1', x2: '2', h1: k >= 8 ? '1.31' : k >= 1 ? '1.0' : '', h2: k >= 8 ? '0.95' : k >= 2 ? '0.7' : '', y: k >= 8 ? '1.714' : k >= 3 ? '1.15' : '' };
+      phases.replaceChildren(...PHASES.map(([name, cls, a, b]) => h('li', { class: n >= a && n <= b ? cls : null, 'aria-current': n >= a && n <= b ? 'step' : null }, name)));
+      const st = STEPS[n], k = st.show, dir = st.back ? 'back' : 'fwd', val = { x1: '1', x2: '2', h1: k >= 8 ? '1.306' : k >= 1 ? '1.0' : '', h2: k >= 8 ? '0.955' : k >= 2 ? '0.7' : '', y: k >= 8 ? '1.714' : k >= 3 ? '1.15' : '' };
       const err = { y: k >= 5 && k < 7 ? 'δ = −0.85' : '', h1: k === 6 ? 'δ₁ = −0.51' : '', h2: k === 6 ? 'δ₂ = −0.425' : '' };
       const names = { x1: 'x₁', x2: 'x₂', h1: 'h₁', h2: 'h₂', y: 'ŷ' };
       const line = ([a, b], i) => { const hot = (st.edges || []).includes(i), [p, q] = st.back ? [POS[b], POS[a]] : [POS[a], POS[b]]; return s('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'edge ' + (hot ? dir + ' flow' : '') }); };
-      const tag = ([a, b, w], i) => { const f = i === 1 || i === 2 ? 0.27 : 0.5; return s('text', { x: POS[a][0] + f * (POS[b][0] - POS[a][0]), y: POS[a][1] + f * (POS[b][1] - POS[a][1]) - 5, class: 'txt halo mid ' + ((st.edges || []).includes(i) ? dir : 'soft') }, k >= 7 ? NEW[i] : w); };
-      pic.replaceChildren(svg(480, 262, 'Two inputs, two hidden neurons, one output', EDGES.map(line), EDGES.map(tag),
+      const tag = ([a, b, w], i) => { const f = i === 1 || i === 2 ? 0.27 : 0.5; return s('text', { x: POS[a][0] + f * (POS[b][0] - POS[a][0]), y: POS[a][1] + f * (POS[b][1] - POS[a][1]) - (i > 3 ? 12 : 5), class: 'txt halo mid ' + ((st.edges || []).includes(i) ? dir : 'soft') }, k >= 7 ? NEW[i] : w); };
+      const slope = ([a, b], i) => { const f = i === 1 || i === 2 ? 0.27 : 0.5; return s('text', { x: POS[a][0] + f * (POS[b][0] - POS[a][0]), y: POS[a][1] + f * (POS[b][1] - POS[a][1]) + (i > 3 ? 24 : 15), class: 'txt sm back halo mid' }, k < 8 && n >= (i > 3 ? 6 : 8) ? GRADS[i] : ''); };
+      pic.replaceChildren(svg(480, 262, 'Two inputs, two hidden neurons, one output', EDGES.map(line), EDGES.map(tag), EDGES.map(slope),
         Object.entries(POS).map(([id, [x, y]]) => [s('circle', { cx: x, cy: y, r: 28, class: 'node ' + (st.on.includes(id) ? dir : '') }), s('text', { x, y: y + 5, class: 'txt mid' }, val[id]), s('text', { x, y: y - 36, class: 'txt soft mid halo' }, names[id]), s('text', { x, y: y + 46, class: 'txt back mid halo' }, err[id] || '')]).flat(),
         s('text', { x: 390, y: 236, class: 'txt mid ' + (k >= 4 ? 'back' : 'soft') }, k >= 8 ? 'loss 0.041' : k >= 4 ? 'loss 0.361' : 'target y = 2')));
       text.textContent = st.t;
     };
     const bar = stepper(STEPS.length, show, { delay: 3800 });
-    frame(root, 'Watch it: one full training step', pic, text, bar); bar.go(0);
+    frame(root, 'Watch it: one full training step', phases, pic, legend(['fwd', 'values and weights'], ['back', 'errors and gradients']), text, bar); bar.go(0);
   });
 })(globalThis.DL);

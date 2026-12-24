@@ -3,7 +3,8 @@ DL.lesson({
   slides: 'DEL-07-1-Initialize-Normalize-Regularize, pages 3–24',
   body: String.raw`
 <h2>Where should the weights start?</h2>
-<p>Gradient descent needs a starting point. In deep networks a bad start can make training impossible.</p>
+<p>Gradient descent needs a starting point. In deep networks a bad start can make training impossible. A good start should do three things:</p>
+<ol><li>avoid <b>symmetry</b>: neurons of one layer must not be copies of each other,</li><li>avoid values that <b>vanish or explode</b> on the way forward,</li><li>avoid gradients that <b>vanish or explode</b> on the way back.</li></ol>
 <h3>Bad idea: all weights equal</h3>
 <p>If all weights are the same number (for example 0), all neurons in a layer calculate the same thing. They also get the same gradient, so after every update they are still equal. 100 neurons work like one.</p>
 <div class="box easy"><b>In plain words</b><p>Ten people look for a lost key, but all walk exactly the same way. Ten people do not help more than one. Random starting points send them in different directions. This is called <b>breaking the symmetry</b>.</p></div>
@@ -13,9 +14,14 @@ DL.lesson({
 <li>Backward: both get the same error $\delta = v\,\delta_{out}\,f'(z)$.</li>
 <li>The gradients are $x\,\delta$ for the input weights and $h\,\delta_{out}$ for the output weight. They are the same for both neurons.</li>
 <li>Same start, same gradient: after the update the weights are equal again. And so on, after every step.</li></ol>
-<p>If all weights are exactly 0, it is even worse: $v = 0$ gives $\delta = 0$, so the first layer gets no gradient at all.</p></details>
+<p>Written with the chain rule, for input $x_j$ and the two hidden neurons 1 and 2 (sigmoid):</p>
+$$\frac{\partial L}{\partial w_{j1}^{(1)}} = \frac{\partial L}{\partial\hat y}\,\sigma'(z^{(2)})\,w_{11}^{(2)}\,\sigma'(z_1^{(1)})\,x_j, \qquad \frac{\partial L}{\partial w_{j2}^{(1)}} = \frac{\partial L}{\partial\hat y}\,\sigma'(z^{(2)})\,w_{21}^{(2)}\,\sigma'(z_2^{(1)})\,x_j$$
+<p>With $w_{11}^{(2)} = w_{21}^{(2)}$ and $z_1^{(1)} = z_2^{(1)}$ both lines are equal.</p>
+<p>If all weights are exactly 0, it is even worse: $v = 0$ gives $\delta = 0$, so in the first step the first layer gets no gradient at all.</p></details>
 <h3>Better: random values. But how large?</h3>
-<p>Too small and the signal dies on its way through the layers. Too large and it explodes, or tanh and sigmoid become stuck in their flat parts.</p>
+<p>We draw every weight at random with mean 0. There are two usual ways:</p>
+<ul><li><b>Uniform distribution</b> $U(-r,r)$: every number between $-r$ and $r$ is equally likely.</li><li><b>Normal distribution</b> $N(0,\sigma^2)$: the bell curve. Numbers near 0 are most likely.</li></ul>
+<p>So the question is: how large should $r$ or $\sigma$ be? Too small and the signal dies on its way through the layers. Too large and it explodes, or tanh and sigmoid become stuck in their flat parts.</p>
 <figure class="widget" data-widget="init"></figure>
 <p>Compare "too small", "too large" and "Xavier" with tanh. Then change to ReLU and compare "Xavier" with "He".</p>
 
@@ -31,10 +37,11 @@ DL.lesson({
 
 <h2>Xavier and He initialisation</h2>
 <p>The goal: the signal should have <b>the same variance in every layer</b>, in the forward and in the backward direction. $n_{l-1}$ is the number of inputs of the layer and $n_l$ is the number of its neurons.</p>
+<p>Xavier makes these assumptions: the inputs are independent and standardised (mean 0, variance 1), the weights are independent with mean 0, the biases are 0, and the activation is tanh.</p>
 <ul><li>Forward needs $n_{l-1}\cdot\text{Var}(W) = 1$.</li><li>Backward needs $n_l\cdot\text{Var}(W) = 1$.</li></ul>
-<p>Both are only possible if the layers have equal size. <b>Xavier</b> takes the compromise in the middle:</p>
-$$\text{Var}(W^{(l)}) = \frac{2}{n_{l-1}+n_l}$$
-<p>ReLU sets half of the signal to 0. <b>He</b> initialisation corrects this with a larger variance: $\text{Var}(W^{(l)}) = \frac{2}{n_{l-1}}$.</p>
+<p>Both are only possible if the layers have equal size. <b>Xavier</b> takes the compromise in the middle, the average of the two sizes:</p>
+$$\text{Var}(W^{(l)}) = \frac{1}{\frac12(n_{l-1}+n_l)} = \frac{2}{n_{l-1}+n_l}$$
+<p>Xavier only fits activations that are almost a straight line through 0 near $z=0$, such as tanh. ReLU is not like this: it has a corner at 0. ReLU sets half of the signal to 0. <b>He</b> initialisation corrects this with a larger variance: $\text{Var}(W^{(l)}) = \frac{2}{n_{l-1}}$.</p>
 <div class="table"><table>
 <tr><th>Activation</th><th>Uniform $U(-r,r)$</th><th>Normal $N(0,\sigma^2)$</th></tr>
 <tr><td>tanh (Xavier)</td><td>$r = \sqrt{\frac{6}{n_{l-1}+n_l}}$</td><td>$\sigma = \sqrt{\frac{2}{n_{l-1}+n_l}}$</td></tr>
@@ -50,38 +57,85 @@ $$\text{Var}(z) = n\cdot\text{Var}(w)\cdot\text{Var}(x)$$
 So the signal keeps its size only if $n\cdot\text{Var}(w) = 1$. With 100 inputs and $\text{Var}(w) = 1$ it would become 100 times larger in every layer!</li>
 <li><b>Xavier.</b> tanh is almost the line $f(z) = z$ near 0, so it does not change the variance. Forward we need $\text{Var}(w) = \frac{1}{n_{l-1}}$, backward $\frac{1}{n_l}$. The compromise is $\frac{2}{n_{l-1}+n_l}$.</li>
 <li><b>He.</b> ReLU deletes the negative half. Only half of the signal power is left: $E[h^2] = \frac12\text{Var}(z)$. To repair this, the variance of the weights must be twice as large: $\frac{2}{n_{l-1}}$.</li>
-<li><b>Sigmoid.</b> Near 0 the sigmoid is $\frac12 + \frac14z$. Its slope is only $\frac14$, while tanh has slope 1. So the weights must be <b>4 times</b> larger.</li>
+<li><b>Sigmoid.</b> Near 0 the sigmoid is $\frac12 + \frac14z$. Its slope is only $\frac14$, while tanh has slope 1. So the weights must be <b>4 times</b> larger. (The lecture says it in another way: the sigmoid has a smaller output range, 0 to 1 instead of −1 to 1, so its variance is smaller. The factor 4 compensates this.)</li>
 </ol>
 <p><b>Why the 6 in the uniform version?</b> A uniform distribution $U(-r,r)$ has the density $\frac{1}{2r}$ between $-r$ and $r$, and 0 outside. Its variance is</p>
 $$\int_{-r}^{r}x^2\cdot\frac{1}{2r}\,dx = \frac{1}{2r}\cdot\frac{2r^3}{3} = \frac{r^2}{3}$$
 <p>Set $\frac{r^2}{3} = \frac{2}{n_{l-1}+n_l}$ and solve: $r = \sqrt{\frac{6}{n_{l-1}+n_l}}$. The normal distribution needs no conversion, because $\sigma^2$ is already the variance.</p>
-<div class="box"><b>Worked example</b><p>A layer with 300 inputs and 100 neurons.</p><p>tanh, normal: $\sigma = \sqrt{2/400} = 0.071$. tanh, uniform: $r = \sqrt{6/400} = 0.122$.</p></div>
+<div class="box"><b>Worked example</b><p>A layer with 300 inputs and 100 neurons.</p><p>tanh, normal: $\sigma = \sqrt{2/400} = 0.071$. tanh, uniform: $r = \sqrt{6/400} = 0.122$.</p><p>Sigmoid: 4 times these values, $\sigma = 0.283$ and $r = 0.490$. ReLU: $\sigma = \sqrt{2/300} = 0.082$ and $r = \sqrt{6/300} = 0.141$.</p></div>
+<p>In NumPy, for a weight matrix with <code>n_in</code> inputs and <code>n_out</code> neurons:</p>
+<pre><code>import numpy as np
+
+def xavier_uniform(n_in, n_out):
+    r = np.sqrt(6 / (n_in + n_out))
+    return np.random.uniform(-r, r, size=(n_in, n_out))
+
+def he_normal(n_in, n_out):
+    sigma = np.sqrt(2 / n_in)                  # only the inputs count
+    return np.random.normal(0, sigma, size=(n_in, n_out))</code></pre>
+<h3>What do you see when you try it?</h3>
+<p>A network with 10 hidden layers and tanh:</p>
+<div class="table"><table>
+<tr><th>Start weights</th><th>What happens</th></tr>
+<tr><td>all 0</td><td>All hidden outputs are 0 and all weight gradients are 0. Only the output bias learns. The loss stays almost flat</td></tr>
+<tr><td>uniform in (−0.01, 0.01)</td><td>The signal gets smaller in every layer and is almost 0 at the end. The gradients vanish. The loss hardly moves</td></tr>
+<tr><td>Xavier</td><td>Signal and gradients keep their size. The loss falls</td></tr>
+</table></div>
 
 <h2>Batch normalisation</h2>
 <p>You already know from <a href="#/l/02">lecture 02</a> that scaled inputs are good. There is also a reason in the training: if one input goes from 0 to 1 and another from 0 to 10,000, the loss is a long, narrow valley. Gradient descent jumps from side to side and moves forward slowly. With standardised inputs the valley is round, and the steps go straight to the middle.</p>
 <p>The output of one layer is the input of the next one. So why not standardise it too?</p>
-<p>A good start is not enough. During training all layers change at the same time, so the inputs of later layers move all the time. This is called <b>covariate shift</b>. Batch normalisation brings the values back to a standard size in every step.</p>
+<p>A good start is not enough. During training all layers change at the same time, so the inputs of later layers move all the time. This is called <b>covariate shift</b>. A small change in an early layer can have a strong effect on all layers after it. The result: you need small learning rates, and training is slow. Batch normalisation (Ioffe and Szegedy, 2015) brings the values back to a standard size in every step.</p>
+<p>Where is it placed? <b>Between the weighted sum and the activation</b>: the activation function gets $\tilde z$ instead of $z$.</p>
+$$h^{(l-1)}\;\to\; z = W^Th^{(l-1)}\;\to\;\tilde z = \text{BN}(z)\;\to\; h^{(l)} = f(\tilde z)$$
 <p>For each neuron $k$, over all $m$ samples of the mini-batch:</p>
 <ol>
 <li>Mean and variance: $\mu_k = \frac1m\sum_i z_k^{(i)}$, $\;\sigma_k^2 = \frac1m\sum_i(z_k^{(i)}-\mu_k)^2$</li>
 <li>Normalise: $z_{norm,k}^{(i)} = \dfrac{z_k^{(i)}-\mu_k}{\sigma_k+\varepsilon}$. The tiny $\varepsilon$ prevents division by 0.</li>
 <li>Scale and shift: $\tilde z_k^{(i)} = \gamma_k z_{norm,k}^{(i)} + \beta_k$. $\gamma_k$ and $\beta_k$ are <b>learned</b>.</li>
 </ol>
-<div class="box"><b>Worked example</b><p>One neuron, batch of 4, values $z = 2, 4, 6, 8$.</p><p>$\mu = 5$, $\sigma^2 = \frac{9+1+1+9}{4} = 5$, $\sigma = 2.236$.</p><p>Normalised: $-1.34,\; -0.45,\; 0.45,\; 1.34$. The mean is 0 and the standard deviation is 1.</p></div>
+<div class="box"><b>Worked example</b><p>One neuron, batch of 4, values $z = 2, 4, 6, 8$.</p><p>$\mu = 5$, $\sigma^2 = \frac{9+1+1+9}{4} = 5$, $\sigma = 2.236$.</p><p>Normalised: $-1.34,\; -0.45,\; 0.45,\; 1.34$. The mean is 0 and the standard deviation is 1.</p><p>With $\gamma = 2$ and $\beta = 1$ the activation function gets $\tilde z = 2z_{norm}+1$: $-1.68,\; 0.11,\; 1.89,\; 3.68$.</p></div>
+<figure class="widget" data-widget="batchnorm"></figure>
 <h3>Why scale and shift again?</h3>
 <p>Maybe mean 0 is not the best for the next layer. With $\gamma$ and $\beta$ the network can choose. If $\gamma_k = \sigma_k$ (more exactly $\sigma_k + \varepsilon$) and $\beta_k = \mu_k$, it gets the original values back.</p>
 <h3>Questions that professors like</h3>
 <ul>
 <li><b>How many extra parameters?</b> For a layer with $n$ neurons: $2n$ <b>trainable</b> ones (one $\gamma$ and one $\beta$ for each neuron). The layer also stores $2n$ numbers that are <b>not trained</b>: the running mean and the running variance. Some programs, such as Keras, therefore show $4n$. For 64 neurons: 128 trainable + 128 not trainable = 256.</li>
 <li><b>Do we still need the bias $b$?</b> No. Subtracting the mean removes every constant, and $\beta_k$ does its job.</li>
-<li><b>What happens at test time?</b> There may be only one sample, so no batch statistics. We use averages of $\mu$ and $\sigma^2$ that were collected during training. After every batch: $\mu_{run} \leftarrow 0.9\,\mu_{run} + 0.1\,\mu_{batch}$, and the same for $\sigma^2$. Example: $\mu_{run} = 2$ and the new batch has $\mu = 3$, so $\mu_{run} = 1.8 + 0.3 = 2.1$.</li>
+<li><b>What happens at test time?</b> There may be only one sample, so no batch statistics. We use averages of $\mu$ and $\sigma^2$ that were collected during training. This is an <b>exponential moving average</b>: after every batch $\mu_{run} \leftarrow a\,\mu_{run} + (1-a)\,\mu_{batch}$, for example with $a = 0.9$, and the same for $\sigma^2$. Example: $\mu_{run} = 2$ and the new batch has $\mu = 3$, so $\mu_{run} = 1.8 + 0.3 = 2.1$.</li>
 </ul>
-<div class="box keep"><b>Effects of batch normalisation</b><p>Training is faster and more stable, larger learning rates are possible, vanishing and exploding gradients are reduced, and there is a small regularising effect.</p></div>`,
+<div class="box keep"><b>Effects of batch normalisation</b><p>Training is faster and more stable, larger learning rates are possible, vanishing and exploding gradients are reduced, a layer depends less on the weights of the layers before it, and there is a small regularising effect.</p></div>
+<p>Why a regularising effect? The mean and the variance come from a random mini-batch, so they are a little different in every step. This small noise makes it harder to learn single samples by heart.</p>
+<pre><code>def batch_norm_train(Z, gamma, beta, eps=1e-5):
+    mu = Z.mean(axis=0)                  # one mean for each neuron (column)
+    sigma = Z.std(axis=0)
+    Z_norm = (Z - mu) / (sigma + eps)
+    return gamma * Z_norm + beta         # goes into the activation function</code></pre>
+<h3>Relatives of batch normalisation</h3>
+<p>All of them do "minus mean, divided by standard deviation". They only average over different numbers:</p>
+<div class="table"><table>
+<tr><th>Name</th><th>Mean and variance over …</th><th>Typical use</th></tr>
+<tr><td>Batch norm</td><td>all samples of the batch, for each neuron (or each channel)</td><td>MLPs and CNNs with large batches</td></tr>
+<tr><td>Layer norm</td><td>all neurons of a layer, for each sample</td><td><a href="#/l/08-3">Transformers</a>, RNNs. Does not depend on the batch size</td></tr>
+<tr><td>Instance norm</td><td>one channel of one image</td><td>image style transfer</td></tr>
+<tr><td>Group norm</td><td>a group of channels of one image</td><td>CNNs with very small batches</td></tr>
+</table></div>`,
   practice: [
     { q: '<p>A layer has 200 inputs and 50 neurons and uses ReLU. Which initialisation do you choose, and what is σ for a normal distribution?</p>', hints: ['He initialisation only uses the number of inputs.'], a: String.raw`<p>He initialisation: $\sigma = \sqrt{2/200} = 0.1$.</p>` },
     { q: '<p>A batch norm layer follows a layer with 256 neurons. How many learnable parameters does batch norm add? How many can you remove from the layer before?</p>', hints: ['Each neuron has a γ and a β.'], a: '<p>It adds 2·256 = 512 parameters. The 256 biases of the layer before can be removed.</p>' },
     { q: String.raw`<p>Normalise the batch $z = (1, 3)$. Then use $\gamma = 2$ and $\beta = 5$.</p>`, hints: ['The mean is 2. What is the standard deviation?'], a: String.raw`<p>$\mu = 2$, $\sigma = 1$, normalised: $(-1, 1)$. After scale and shift: $(3, 7)$.</p>` },
     { q: String.raw`<p>A layer has 400 inputs. The inputs have variance 1 and all weights are drawn with variance 1. What is the variance and the standard deviation of $z$? What happens after a tanh? Which weight variance keeps the signal the same size?</p>`, hints: [String.raw`$\text{Var}(z) = n\cdot\text{Var}(w)\cdot\text{Var}(x)$`], a: String.raw`<p>$\text{Var}(z) = 400$, so the standard deviation is 20. Values around ±20 are in the flat part of tanh, the outputs are almost all −1 or 1 and the slope is almost 0: the gradient vanishes. Correct would be $\text{Var}(w) = \frac{1}{400}$, a standard deviation of 0.05.</p>` },
+    { q: String.raw`<p><b>Derive it.</b> A layer has $n_{l-1}$ inputs and $n_l$ neurons with ReLU. You want to draw the weights from $U(-r,r)$. Start with $\text{Var}(W) = \frac{2}{n_{l-1}}$ and find $r$. What is $r$ for 96 inputs?</p>`, hints: [String.raw`The variance of $U(-r,r)$ is $\frac{r^2}{3}$.`], a: String.raw`<p>$\frac{r^2}{3} = \frac{2}{n_{l-1}}$, so $r = \sqrt{\frac{6}{n_{l-1}}}$. For 96 inputs: $r = \sqrt{6/96} = \sqrt{0.0625} = 0.25$.</p>` },
+  ],
+  ask: [
+    ['Why should you not initialise all weights with the same value? Give the reason with forward and backward propagation.', 'Forward: all neurons of a layer calculate the same z and the same h. Backward: they get the same error and the same gradients. So after the update their weights are equal again. The symmetry stays forever, and the whole layer works like one single neuron.'],
+    ['Explain the vanishing gradient problem and name three remedies.', 'In backpropagation the error is multiplied by the slope of the activation function (and by the weights) in every layer. The slope of the sigmoid is at most 0.25, so the product over many layers becomes almost 0. The first layers get no useful gradient and stop learning. Remedies: ReLU, a good initialisation (Xavier, He), batch normalisation.'],
+    ['What is the idea of Xavier initialisation? Which conditions does it use?', String.raw`The variance of the outputs $h^{(l)}$ and of the errors $\delta^{(l)}$ should be the same in all layers. Forward this needs $n_{l-1}\text{Var}(W)=1$, backward $n_l\text{Var}(W)=1$. The compromise is $\text{Var}(W) = \frac{2}{n_{l-1}+n_l}$. It was derived for tanh with standardised inputs and biases 0.`],
+    ['Why does ReLU need He initialisation instead of Xavier?', String.raw`Xavier assumes an activation that is almost linear near 0. ReLU sets the negative half to 0, so half of the signal power is lost in every layer. He uses twice the forward variance, $\text{Var}(W)=\frac{2}{n_{l-1}}$, to repair this.`],
+    ['Describe batch normalisation step by step.', String.raw`For each neuron $k$ over the mini-batch: calculate mean $\mu_k$ and variance $\sigma_k^2$. Normalise: $z_{norm} = \frac{z-\mu_k}{\sigma_k+\varepsilon}$. Scale and shift with the learned parameters: $\tilde z = \gamma_kz_{norm}+\beta_k$. Then use $\tilde z$ as input of the activation function.`],
+    ['What is different in batch normalisation between training and inference?', 'In training, mean and variance come from the current mini-batch. In inference there may be only one sample, so we use the moving averages of mean and variance that were collected during training.'],
+    ['How many parameters does batch normalisation add for a layer with n neurons? What about the bias?', '2n trainable parameters (γ and β for each neuron). In addition 2n values that are stored but not trained (moving mean and moving variance). The bias of the layer is no longer needed: subtracting the mean removes it, and β does its job.'],
+    ['Name the effects of batch normalisation.', 'Less covariate shift: a layer is less sensitive to weight changes in earlier layers. Vanishing and exploding gradients are reduced. Training is faster and more stable, and larger learning rates are possible. With mini-batches there is also a small regularising effect.'],
   ],
   quiz: [
     { q: 'What happens if all weights start with the same value?', o: ['All neurons of a layer stay identical', 'Training becomes faster', 'The loss becomes convex', 'Only the bias is learned correctly'], why: 'Same values, same gradients, same updates. The symmetry is never broken.' },
@@ -93,6 +147,8 @@ $$\int_{-r}^{r}x^2\cdot\frac{1}{2r}\,dx = \frac{1}{2r}\cdot\frac{2r^3}{3} = \fra
     { q: 'The loss suddenly becomes NaN. What is a likely reason?', o: ['Exploding gradients', 'Vanishing gradients', 'Too much dropout', 'Too many training samples'], why: 'Values became too large for the computer. Use a smaller learning rate, a better start, or gradient clipping.' },
     { q: 'Why is the He variance twice as large as 1/n(in)?', o: ['ReLU removes half of the signal power', 'ReLU has two parameters', 'The backward pass runs twice', 'The bias also needs variance'], why: 'The negative half becomes 0. The factor 2 repairs the loss.' },
     { q: 'A batch norm layer follows 32 neurons. How many numbers does it store, and how many are trained?', o: ['128 stored, 64 trained', '64 stored, 64 trained', '32 stored, 32 trained', '128 stored, 128 trained'], why: 'γ and β are trained (2·32). The running mean and variance (2·32) are only collected.' },
+    { q: 'Where is batch normalisation placed in the lecture?', o: ['Between the weighted sum z and the activation function', 'Before the input layer only', 'After the loss function', 'After the softmax'], why: 'The activation function gets the normalised, scaled and shifted value instead of z.' },
+    { q: 'Which normalisation does not depend on the other samples in the batch?', o: ['Layer normalisation', 'Batch normalisation', 'Both depend on the batch', 'No normalisation has this property'], why: 'Layer norm takes the mean over the neurons of one sample. That is why Transformers use it.' },
   ],
 });
 
@@ -102,16 +158,26 @@ DL.lesson({
   body: String.raw`
 <h2>The problem: overfitting</h2>
 <p>A big network can learn the training data by heart. Then it is excellent in training and bad on new data. <b>Regularisation</b> means everything that helps the model to work better on new data, even if the training result gets a little worse.</p>
+<h3>Bias and variance</h3>
+<div class="table"><table>
+<tr><th></th><th>High bias</th><th>High variance</th></tr>
+<tr><td>Reason</td><td>wrong or too simple assumptions, model too weak</td><td>model too complex, reacts to random noise in the training data</td></tr>
+<tr><td>Name</td><td><b>underfitting</b></td><td><b>overfitting</b></td></tr>
+<tr><td>What you see</td><td>training error high, validation error high</td><td>training error low, validation error much higher</td></tr>
+<tr><td>What helps</td><td>bigger model, train longer, better features, less regularisation</td><td>fewer parameters, more data, regularisation</td></tr>
+</table></div>
+<p>You cannot make both small independently: a more complex model has less bias but more variance. We look for the best point in the middle. Play with it in <a href="#/l/02">lecture 02</a>.</p>
 <h3>What makes overfitting stronger?</h3>
 <ul><li>many parameters</li><li>large weight values</li><li>few training samples</li></ul>
 <h3>How do you notice it?</h3>
-<p>Compare the loss on training data and on validation data after each epoch. A growing gap means overfitting.</p>
+<p>Compare the loss on training data and on validation data after each epoch. A growing gap means overfitting. The difference between the training result and the result on new data is called the <b>generalisation gap</b>. Example: 95% accuracy in training and 82% in validation is a gap of 13 percentage points.</p>
 <p>The loss itself is hard to interpret: is 0.37 good or bad? So also look at a number that people understand, such as accuracy or F1. The goal has two parts: the training result is <b>good</b>, and the gap to the validation result is <b>small</b>.</p>
 
 <h2>L2 regularisation (weight decay)</h2>
 <p>We add a penalty for large weights to the loss:</p>
-$$L_{new} = L + \frac{\lambda}{2m}\|w\|_2^2 \qquad\text{with}\qquad \|w\|_2^2 = \sum_i w_i^2$$
-<p>Now the model must balance two wishes: fit the data <b>and</b> keep the weights small. $\lambda \ge 0$ decides how strong the penalty is. The bias is usually not included.</p>
+$$L_{new} = L + \frac{\lambda}{2m}\|w\|_2^2 \qquad\text{with}\qquad \|w\|_2^2 = \sum_i w_i^2 = w^Tw$$
+<p>Now the model must balance two wishes: fit the data <b>and</b> keep the weights small. $\lambda \ge 0$ is a hyperparameter. It decides how strong the penalty is. The bias is usually not included.</p>
+<div class="box trap"><b>A small mistake on one slide</b><p>In the recap on page 9 of the slides, the loss of logistic regression has no minus sign. The correct loss is $L = -\frac1m\sum_i\big[y^{(i)}\log\hat y^{(i)} + (1-y^{(i)})\log(1-\hat y^{(i)})\big]$, as in <a href="#/l/04-1">lecture 04-1</a>. Without the minus, the loss would be negative.</p></div>
 <h3>Why is it called "weight decay"?</h3>
 <p>The derivative of the penalty is $\frac{\lambda}{m}w$. Put it into the update:</p>
 $$w_{new} = w - \frac{\alpha}{m}\Big(\sum_i\nabla L^{(i)} + \lambda w\Big) = \Big(1-\frac{\alpha\lambda}{m}\Big)w - \frac{\alpha}{m}\sum_i\nabla L^{(i)}$$
@@ -122,12 +188,14 @@ $$w_{new} = w - \frac{\alpha}{m}\Big(\sum_i\nabla L^{(i)} + \lambda w\Big) = \Bi
 <ol>
 <li><b>Simpler functions:</b> a small change of the input changes the output only a little. The curve is smoother.</li>
 <li><b>Shared work:</b> the model spreads the importance over many inputs instead of trusting a single one. Example: two equal inputs, total weight 2. The penalty for $(2, 0)$ is 4, but for $(1, 1)$ it is only 2.</li>
-<li><b>A better-behaved problem:</b> for linear regression, the matrix $X^TX + \lambda I$ can always be inverted (if $\lambda > 0$), even if features are dependent.</li>
+<li><b>Numerically more stable:</b> small weights avoid very large steps in gradient descent. And for linear regression, the matrix $X^TX + \lambda I$ can always be inverted (if $\lambda > 0$), even if features are dependent.</li>
 </ol>
 <h3>Why do small weights help?</h3>
 <p>Small weights give small $z$. Near 0, tanh and sigmoid are almost straight lines. So the whole network becomes closer to a linear model, which means less complex and smoother.</p>
 <div class="box trap"><b>Common mistake</b><p>"More λ is always better." If λ is too large, all weights go to almost 0 and the model <b>underfits</b>. Choose λ with the validation set.</p></div>
-<p>For a network with several layers, we add the squared weights of all weight matrices. This is the squared <b>Frobenius norm</b>: $\|W\|_F^2 = \sum_{i,j}w_{ij}^2$.</p>
+<p>For a network with several layers, we add the squared weights of all weight matrices:</p>
+$$L_{new} = L + \frac{\lambda}{2m}\sum_{l=1}^L\|W^{(l)}\|_F^2 \qquad\text{with}\qquad \|W\|_F = \sqrt{\sum_{i,j}w_{ij}^2}$$
+<p>$\|W\|_F$ is the <b>Frobenius norm</b>. It is the normal length of a vector, but for all numbers of a matrix. Example: $W = \begin{pmatrix}1&2\\-2&0\end{pmatrix}$ gives $\|W\|_F = \sqrt{1+4+4+0} = 3$.</p>
 
 <h2>L1 or L2?</h2>
 <p><b>L1 regularisation</b> uses the absolute values instead of the squares:</p>
@@ -140,7 +208,8 @@ $$L_{new} = L + \frac{\lambda}{m}\|w\|_1 = L + \frac{\lambda}{m}\sum_i|w_i|$$
 <tr><th></th><th>L1 (Lasso)</th><th>L2 (Ridge, weight decay)</th></tr>
 <tr><td>Penalty</td><td>sum of $|w_i|$</td><td>sum of $w_i^2$</td></tr>
 <tr><td>Many weights are …</td><td>exactly 0 (<b>sparse</b>)</td><td>small, but not 0</td></tr>
-<tr><td>Good for</td><td>feature selection: weight 0 means "I do not need this feature"</td><td>the normal choice in deep learning</td></tr>
+<tr><td>Good for</td><td>feature selection: weight 0 means "I do not need this feature"</td><td>the normal choice in deep learning. All features stay, with a more equal share</td></tr>
+<tr><td>Outliers</td><td>more robust: large values count only linearly</td><td>more sensitive: large values are squared</td></tr>
 <tr><td>Slope at 0</td><td>not defined (corner)</td><td>smooth everywhere</td></tr>
 </table></div>
 <h3>The picture behind it: a budget for the weights</h3>
@@ -148,6 +217,7 @@ $$L_{new} = L + \frac{\lambda}{m}\|w\|_1 = L + \frac{\lambda}{m}\sum_i|w_i|$$
 $$\min_w L(w) \quad\text{with the condition}\quad \|w\|_2^2 \le t$$
 <p>This is <b>constrained optimisation</b>. The <b>Lagrange function</b> puts the condition into the formula, with a multiplier $\lambda \ge 0$:</p>
 $$\mathcal L(w,\lambda) = L(w) + \lambda\left(\|w\|_2^2 - t\right)$$
+<p>At the solution, both derivatives must be zero: $\nabla_w\mathcal L = 0$ and $\nabla_\lambda\mathcal L = 0$. (The slides write the condition as $\|\theta\|_2 \le c$. This is the same with $t = c^2$.)</p>
 <p>For a fixed $\lambda$, the term $-\lambda t$ is only a constant. So we minimise $L(w) + \lambda\|w\|_2^2$, and that is our penalty (up to the factor in front). A <b>small budget</b> $t$ belongs to a <b>large</b> $\lambda$.</p>
 <figure class="widget" data-widget="l1l2"></figure>
 
@@ -158,6 +228,7 @@ $$\mathcal L(w,\lambda) = L(w) + \lambda\left(\|w\|_2^2 - t\right)$$
 <div class="box"><b>Worked example</b><p>Layer output $h = (2, 4, 1, 3)$, $p = 0.5$, random mask $(1, 0, 0, 1)$.</p><p>After dropout: $(2,0,0,3)\cdot\frac{1}{0.5} = (4, 0, 0, 6)$.</p></div>
 <h3>Why does it work?</h3>
 <ul><li>Neurons cannot depend too much on each other (no <b>co-adaptation</b>).</li><li>It is like training many smaller networks that share weights, an <b>ensemble</b>. With $n$ neurons there are $2^n$ different networks (each neuron on or off). 10 neurons already give 1024. At test time, the full network works like the average of all of them.</li><li>The weights are spread more evenly and stay smaller.</li></ul>
+<p>Two sentences from the lecture in simple words. "Dropout is multiplicative <b>Bernoulli noise</b>": every output is multiplied by a random 0 or 1. "The updates are calculated for the <b>thinned network</b>": in each step you train only the small network that is left, not the full one.</p>
 <h3>Two ways to correct the size</h3>
 <p>In training, only the share $1-p$ of the neurons is on. In the test, all of them are on. Without a correction the signal would suddenly be larger. There are two solutions:</p>
 <div class="table"><table>
@@ -173,7 +244,16 @@ $$\mathcal L(w,\lambda) = L(w) + \lambda\left(\|w\|_2^2 - t\right)$$
 <li>Use more dropout in large layers, where overfitting is likely.</li>
 <li>Dropout makes the network weaker for one step, so you may need more neurons, for example $\frac{n}{1-p}$ instead of $n$.</li>
 <li>The lecture also recommends a larger learning rate (10 to 100 times), because the gradients are noisy and partly cancel each other. Try it carefully and watch the loss.</li>
+<li>Not too much: with a very large $p$ (for example 0.8) the small network that is left is too weak, and the model <b>underfits</b>.</li>
+<li>You can combine dropout and L2. But two strong methods together can be too much. Compare on the validation set.</li>
 </ul>
+<p>By hand in NumPy:</p>
+<pre><code>def dropout(H, p, training):
+    if not training:
+        return H                                  # test time: do nothing
+    mask = np.random.rand(*H.shape) >= p          # True = the neuron stays on
+    return H * mask / (1 - p)                     # inverted dropout</code></pre>
+<p>And in PyTorch:</p>
 <pre><code>import torch
 from torch import nn
 
@@ -182,6 +262,7 @@ opt = torch.optim.SGD(model.parameters(), lr=0.1, weight_decay=1e-4)  # L2
 
 model.train()   # dropout is on
 model.eval()    # dropout is off: do not forget this before testing!</code></pre>
+<p><code>weight_decay</code> is the λ of L2 in PyTorch. It adds $\lambda w$ to the gradient, so there is no division by $m$ as in our formula.</p>
 <h3>Dropout and gradients</h3>
 <p>A neuron that is switched off has the output 0 and receives the error 0. So its incoming and outgoing weights have gradient 0 and do not change in this step. This is a typical calculation in the exercises.</p>
 <div class="box"><b>Worked example: backpropagation with dropout</b>
@@ -198,20 +279,45 @@ $$\delta^{(1)} = \begin{pmatrix}0.5\\0.4\end{pmatrix}\cdot1\odot\underbrace{\beg
 <p><b>Advantage:</b> no extra λ to choose, and it saves time. <b>Disadvantage:</b> it mixes two jobs that you normally want to control separately: making the training loss small, and preventing overfitting. The lecture calls this a violation of the principle of <b>orthogonalisation</b>.</p>
 
 <h2>Data augmentation</h2>
-<p>More data is the best medicine against overfitting. If you cannot collect more, create changed copies. The label must stay correct!</p>
+<p>More data is the best medicine against overfitting. If you cannot collect more, create changed copies (<b>synthetic training data</b>). The label must stay correct!</p>
 <div class="table"><table>
 <tr><th>Data</th><th>Useful changes</th></tr>
-<tr><td>Images</td><td>shift, rotate, mirror, change brightness, blur, add noise</td></tr>
-<tr><td>Sound</td><td>change pitch or speed, add noise, change loudness</td></tr>
-<tr><td>Text</td><td>use synonyms, delete or swap words, translate and translate back</td></tr>
+<tr><td>Images</td><td>shift, rotate, mirror, shear (make it slanted), change brightness, contrast or colour, blur, add noise</td></tr>
+<tr><td>Sound</td><td>change pitch or speed, add noise, change loudness, filter</td></tr>
+<tr><td>Text</td><td>use synonyms, insert, delete or swap words, translate and translate back</td></tr>
 </table></div>
-<div class="box trap"><b>Be careful</b><p>A "6" turned upside down is a "9". A mirrored "b" is a "d". Not every change is allowed for every task.</p></div>`,
+<div class="box trap"><b>Be careful</b><p>A "6" turned upside down is a "9". A mirrored "b" is a "d". Not every change is allowed for every task. And change only the <b>training</b> data, never the validation or test data.</p></div>
+<h2>Which method when?</h2>
+<div class="table"><table>
+<tr><th>Method</th><th>Idea in one line</th><th>Control</th></tr>
+<tr><td>Smaller network</td><td>fewer layers or neurons, so fewer parameters</td><td>topology</td></tr>
+<tr><td>L2 (weight decay)</td><td>punish large weights</td><td>$\lambda$</td></tr>
+<tr><td>L1</td><td>push useless weights to exactly 0</td><td>$\lambda$</td></tr>
+<tr><td>Dropout</td><td>switch off random neurons in training</td><td>$p$</td></tr>
+<tr><td>Early stopping</td><td>stop when the validation loss rises</td><td>number of epochs to wait</td></tr>
+<tr><td>Data augmentation</td><td>more training data through changed copies</td><td>which changes, how strong</td></tr>
+<tr><td>Batch norm</td><td>made for faster training, regularises a little</td><td>batch size</td></tr>
+</table></div>`,
   practice: [
     { q: String.raw`<p>$w = 1.5$, $\alpha = 0.2$, $\lambda = 10$, $m = 50$, average data gradient $-0.5$. Calculate the new weight with L2 regularisation.</p>`, hints: [String.raw`First the decay factor $1-\frac{\alpha\lambda}{m}$.`], a: String.raw`<p>Factor $= 1 - \frac{2}{50} = 0.96$. New weight $= 0.96\cdot1.5 + 0.2\cdot0.5 = 1.44 + 0.1 = 1.54$.</p>` },
     { q: String.raw`<p>$h = (1.2, 0.5, 2.0)$, dropout with $p = 0.2$ and the mask $(1,1,0)$. Give the output in training and at test time.</p>`, hints: [String.raw`Scale with $\frac{1}{1-p} = 1.25$.`], a: '<p>Training: (1.5, 0.625, 0). Test time: (1.2, 0.5, 2.0), because dropout is off.</p>' },
     { q: '<p>You train a model for handwritten digits. Which of these changes are allowed: small rotation (10°), rotation by 180°, horizontal mirror, a little noise?</p>', hints: ['Is the label still correct after the change?'], a: '<p>Allowed: small rotation and a little noise. Not allowed: 180° (a 6 becomes a 9) and mirroring (a mirrored 2 or 3 is not a valid digit any more).</p>' },
     { q: String.raw`<p>You have 500 features and think that only about 20 are useful. Would you try L1 or L2? Do one step with only the penalty for $w = (0.8, -0.03)$ and $\frac{\alpha\lambda}{m} = 0.1$, once with L1 and once with L2.</p>`, hints: ['L1 subtracts a fixed amount in the direction of 0. It does not jump over 0.', 'L2 multiplies by 1 − 0.1.'], a: '<p>L1, because it sets the weights of useless features to exactly 0. L1: (0.7, 0). L2: (0.72, −0.027).</p>' },
     { q: String.raw`<p>Hidden layer $h = (1, 2)^T$ (ReLU, both $z>0$), dropout $p = 0.2$, mask $(1,1)$. $W^{(2)} = (2, 1)^T$, no bias, identity output, $y = 4$, $L = \frac12(\hat y-y)^2$. Calculate $\hat y$, $\delta^{(2)}$, $\frac{\partial L}{\partial W^{(2)}}$ and $\delta^{(1)}$.</p>`, hints: [String.raw`The factor is $\frac{1}{0.8} = 1.25$, also when no neuron is off.`], a: String.raw`<p>$\tilde h = (1.25, 2.5)^T$, $\hat y = 2.5+2.5 = 5$, $\delta^{(2)} = 1$, $\frac{\partial L}{\partial W^{(2)}} = (1.25, 2.5)^T$, $\delta^{(1)} = (2,1)^T\cdot1\cdot1.25 = (2.5, 1.25)^T$.</p>` },
+    { q: String.raw`<p>A network has $W^{(1)} = \begin{pmatrix}1&-1\\2&0\end{pmatrix}$ and $W^{(2)} = \begin{pmatrix}3\\1\end{pmatrix}$. The loss on the data is 0.50, $m = 80$ and $\lambda = 4$. Calculate the loss with L2 regularisation. Is the bias included?</p>`, hints: [String.raw`$\|W^{(1)}\|_F^2 = 1+1+4+0$.`], a: String.raw`<p>$\|W^{(1)}\|_F^2 = 6$, $\|W^{(2)}\|_F^2 = 10$. Penalty: $\frac{4}{2\cdot80}\cdot16 = 0.40$. New loss: $0.50+0.40 = 0.90$. The bias is normally not included.</p>` },
+    { q: '<p>Four models: A) training accuracy 99%, validation 78%. B) 61% and 60%. C) 93% and 91%. D) 97% and 90%, and the validation loss has been rising for 10 epochs. Give a diagnosis and one recommendation for each.</p>', hints: ['Look first at the training result, then at the gap.'], a: '<p>A) Overfitting (large gap): dropout, L2, more data or augmentation. B) Underfitting (both bad): bigger model, train longer, less regularisation. C) Good. D) It starts to overfit: use the weights from the best epoch (early stopping), or add regularisation.</p>' },
+  ],
+  ask: [
+    ['Explain bias and variance and how they belong to underfitting and overfitting.', 'Bias is the error from wrong or too simple assumptions: the model misses important relations and underfits. Variance is the error from too high complexity: the model reacts to random noise in the training data and overfits. A more complex model has less bias but more variance, so we need a compromise.'],
+    ['What influences the variance of a model, and what can you do against high variance?', 'It gets higher with many parameters, large weight values and few training samples. Remedies: a smaller model, more training data (also by augmentation), and regularisation such as L2, L1, dropout and early stopping.'],
+    ['Write down the update rule with L2 regularisation and explain the name weight decay.', String.raw`$w \leftarrow \left(1-\frac{\alpha\lambda}{m}\right)w - \frac{\alpha}{m}\sum_i\nabla L^{(i)}$. In every step the weight is first multiplied by a factor a little smaller than 1, so it "decays". Then comes the normal gradient step.`],
+    ['Compare L1 and L2 regularisation.', 'L1 (Lasso) adds the sum of the absolute values. It pushes with constant strength, so many weights become exactly 0: sparse model, feature selection, more robust against outliers. L2 (Ridge) adds the sum of the squares. The push gets weaker near 0, so weights become small but not 0, and all features contribute in a balanced way.'],
+    ['Why does L2 regularisation make a network with tanh simpler?', 'Large λ gives small weights, so z is small. Near 0, tanh is almost a straight line. The layers then behave almost linearly, so the whole network becomes less complex and overfits less.'],
+    ['How does dropout work in training and in testing? What is inverted dropout?', String.raw`Training: every neuron of the layer is set to 0 with probability $p$, new in every step. Testing: no dropout, the full network is used. Because more neurons are active in the test, the size must be corrected. Inverted dropout does this already in training: the remaining outputs are multiplied by $\frac{1}{1-p}$. Then nothing must be changed in the test.`],
+    ['Why does dropout reduce overfitting?', String.raw`Neurons cannot rely on single other neurons (no co-adaptation), so each one must learn useful features. It works like an ensemble of up to $2^n$ smaller networks with shared weights. The weights are distributed more evenly and stay smaller.`],
+    ['Give practical rules for dropout.', 'No dropout at the output layer, none or only a little at the input. More dropout in large layers. Never in evaluation. You may need more neurons (factor 1/(1−p)) and a larger learning rate. Too much dropout leads to underfitting.'],
+    ['What is early stopping? Name one advantage and one disadvantage.', 'Training stops when the error on the validation data starts to rise, and the best weights are used. Advantage: no extra regularisation parameter. Disadvantage: it breaks the principle of orthogonalisation, because one control changes two things: how well we minimise the training loss and how much we overfit.'],
+    ['What is data augmentation? Give examples for images, sound and text.', 'New training samples are created automatically by changing existing ones, while the label stays correct. Images: shift, rotate, mirror, brightness, noise. Sound: pitch, speed, noise. Text: synonyms, deleting or swapping words, translating back and forth.'],
   ],
   quiz: [
     { q: 'What does L2 regularisation add to the loss?', o: ['The sum of the squared weights, times a factor', 'The number of neurons', 'The sum of the absolute activations', 'Random noise'], why: 'It punishes large weights.' },
@@ -224,5 +330,7 @@ $$\delta^{(1)} = \begin{pmatrix}0.5\\0.4\end{pmatrix}\cdot1\odot\underbrace{\beg
     { q: 'Which regularisation makes many weights exactly 0?', o: ['L1', 'L2', 'Early stopping', 'Batch normalisation'], why: 'The push of L1 is equally strong for small weights, so they reach 0. L2 only makes them small.' },
     { q: 'What do you have to do at test time if you trained with inverted dropout?', o: ['Nothing, use the full network', String.raw`Multiply all outputs by $\frac{1}{1-p}$`, 'Switch off the same neurons', 'Train one more epoch'], why: 'The size was already corrected in training. This is why it is called "inverted".' },
     { q: 'A weight budget t gets smaller. Which λ does this correspond to?', o: ['A larger λ', 'A smaller λ', 'λ = 0', 'λ does not matter'], why: 'A small budget and a large penalty both mean strong regularisation.' },
+    { q: 'Training accuracy 62%, validation accuracy 61%. The task is easy for humans. What do you try first?', o: ['A bigger model or longer training', 'More dropout', 'A larger λ', 'Early stopping'], why: 'Both results are bad and the gap is small: high bias, underfitting. More regularisation would make it worse.' },
+    { q: String.raw`What is the Frobenius norm of $\begin{pmatrix}2&0\\1&-2\end{pmatrix}$?`, o: ['3', '9', '1', '5'], why: 'Square all entries, add them (4 + 0 + 1 + 4 = 9) and take the root.' },
   ],
 });

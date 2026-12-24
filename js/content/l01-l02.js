@@ -33,9 +33,9 @@ DL.lesson({
 <h2>Why did deep learning become so strong?</h2>
 <p>Many of the ideas are old. Three things came together only after about 2009:</p>
 <ol>
-<li><b>Data:</b> the internet gives us millions of images and texts. Big labelled collections such as ImageNet became free to use.</li>
-<li><b>Hardware:</b> graphics cards (GPUs) do thousands of small multiplications at the same time. That is exactly what a network needs.</li>
-<li><b>Algorithms:</b> ReLU, better starting weights, dropout, batch normalisation and better optimisers made deep networks trainable.</li>
+<li><b>Data:</b> the internet gives us millions of images and texts (big data). Big labelled collections such as ImageNet and competitions (for example on Kaggle) made it possible to compare methods.</li>
+<li><b>Hardware:</b> graphics cards (GPUs) do thousands of small multiplications at the same time. That is exactly what a network needs. Today people use clusters of hundreds of GPUs, or special chips that are built only for this job (ASICs, such as Google's TPU). Memory also became much bigger.</li>
+<li><b>Algorithms:</b> ReLU, better starting weights, regularisation, batch normalisation and better optimisers made deep networks trainable. Free software such as PyTorch made them easy to use for everybody.</li>
 </ol>
 <div class="table"><table>
 <tr><th></th><th>Classic machine learning</th><th>Deep learning</th></tr>
@@ -47,9 +47,9 @@ DL.lesson({
 </table></div>
 <h3>Good properties of deep learning</h3>
 <ul>
-<li><b>Simplicity:</b> no hand-made features. The same building blocks work for many problems.</li>
-<li><b>Scalability:</b> more data and more computers usually give a better model.</li>
-<li><b>Flexibility and reuse:</b> you can continue training a finished model with new data. With <b>transfer learning</b> you take a model that was trained on a big task and adapt it to your small task.</li>
+<li><b>Simplicity:</b> less work to prepare the data, and no hand-made features (no "feature engineering").</li>
+<li><b>Scalability:</b> the calculations can run in parallel on many GPU or CPU cores, and many samples are processed together as one <b>batch</b>. So you can handle very much data.</li>
+<li><b>Flexibility and reuse:</b> you can extend a network with new layers, and continue training a finished model with new data. With <b>transfer learning</b> you take a model that was trained on a big task and adapt it to your small task.</li>
 </ul>
 <div class="box"><b>Example: transfer learning</b><p>A network already learned edges, shapes and textures from a million photos. You have only 500 photos of leaves. You keep the early layers, replace the last layer, and train only a little. It is like learning Spanish when you already speak Italian.</p></div>
 
@@ -58,10 +58,13 @@ DL.lesson({
 <tr><th>Year</th><th>What happened</th><th>Who</th></tr>
 <tr><td>1943</td><td>First model of an artificial neuron</td><td>McCulloch, Pitts</td></tr>
 <tr><td>1958</td><td>Perceptron: weights can be learned</td><td>Rosenblatt</td></tr>
+<tr><td>1960</td><td>ADALINE: another early neuron with learnable weights</td><td>Widrow, Hoff</td></tr>
+<tr><td>1969</td><td>The XOR problem: one perceptron cannot solve it. The AI winter begins</td><td>Minsky, Papert</td></tr>
 <tr><td>1986</td><td>Backpropagation becomes famous</td><td>Rumelhart, Hinton, Williams</td></tr>
 <tr><td>1989</td><td>CNN reads handwritten numbers (later called LeNet)</td><td>LeCun</td></tr>
 <tr><td>1989</td><td>Universal approximation theorem</td><td>Cybenko</td></tr>
 <tr><td>1991</td><td>Vanishing gradient problem described</td><td>Hochreiter</td></tr>
+<tr><td>1995</td><td>Support vector machine: for some years stronger than neural networks</td><td>Vapnik, Cortes</td></tr>
 <tr><td>1997</td><td>LSTM: a network with a long memory</td><td>Hochreiter, Schmidhuber</td></tr>
 <tr><td>2006</td><td>Deep belief networks: deep networks can be trained</td><td>Hinton</td></tr>
 <tr><td>2009</td><td>GPUs for deep learning; ImageNet dataset</td><td>Ng; Li</td></tr>
@@ -72,11 +75,36 @@ DL.lesson({
 <tr><td>2017</td><td>Transformer: "Attention Is All You Need"</td><td>Vaswani and others</td></tr>
 <tr><td>2020–2023</td><td>GPT-3 (2020), ChatGPT (2022), GPT-4 (2023)</td><td>OpenAI</td></tr>
 </table></div>
-<p>Between the good times there were two "AI winters": people expected too much, the results were disappointing, and money for research disappeared.</p>
+<p>You can remember the history as <b>three waves</b>:</p>
+<ol>
+<li><b>1940–1970, "cybernetics":</b> single neurons. The first artificial neuron, then the perceptron. It ended when Minsky and Papert showed that one perceptron cannot solve XOR.</li>
+<li><b>1980–1995, "connectionism":</b> many neurons in layers (MLP), trained with backpropagation. The first CNNs and recurrent networks.</li>
+<li><b>2006–today, "deep learning":</b> many layers, much data, GPUs.</li>
+</ol>
+<p>The time between the first and the second wave (about 1969 to 1986) is called the <b>AI winter</b>: people had expected too much, the results were disappointing, and money for research disappeared.</p>
+<h3>Who is who?</h3>
+<div class="table"><table>
+<tr><th>Person</th><th>Famous for</th></tr>
+<tr><td>Geoffrey Hinton</td><td>Backpropagation (1986), deep belief networks (2006), AlexNet team</td></tr>
+<tr><td>Yann LeCun</td><td>CNNs, LeNet for handwritten numbers</td></tr>
+<tr><td>Yoshua Bengio</td><td>ReLU networks, language models, co-author of the book "Deep Learning"</td></tr>
+<tr><td>Sepp Hochreiter</td><td>Vanishing gradient problem (1991), LSTM (1997, with Schmidhuber)</td></tr>
+<tr><td>Ian Goodfellow</td><td>GANs (2014), first author of the book "Deep Learning"</td></tr>
+<tr><td>Alex Krizhevsky</td><td>AlexNet, winner of ImageNet 2012</td></tr>
+<tr><td>Fei-Fei Li</td><td>The ImageNet dataset (2009)</td></tr>
+<tr><td>Andrew Ng</td><td>GPUs for deep learning (2009), popular online courses</td></tr>
+</table></div>
 
 <h2>From brain cell to artificial neuron</h2>
-<p>A <b>biological neuron</b> receives electrical signals through its dendrites. If enough signals arrive in a short time, it sends its own signal along the axon. At the end of the axon, synapses pass it to other neurons.</p>
-<p>The <b>artificial neuron</b> copies this idea with simple maths:</p>
+<p>A <b>biological neuron</b> has four parts that you should know:</p>
+<ul>
+<li><b>Dendrites:</b> many short branches. They <i>receive</i> electrical signals from other neurons.</li>
+<li><b>Cell body</b> with the nucleus: it <i>collects</i> the signals.</li>
+<li><b>Axon:</b> one long branch. If enough signals arrive in a short time, the neuron "fires" and <i>sends</i> its own signal along the axon.</li>
+<li><b>Synapses</b> (synaptic terminals): the axon splits into many tiny branches (telodendria). At their ends, the synapses <i>pass the signal on</i> to the next neurons.</li>
+</ul>
+<p>One neuron can do very little. The power of the brain comes from billions of neurons that are connected.</p>
+<p>The <b>artificial neuron</b> copies this idea with simple maths. Many of them connected together are called an <b>artificial neural network (ANN)</b>:</p>
 <div class="table"><table>
 <tr><th>Brain</th><th>Artificial neuron</th></tr>
 <tr><td>Signals arriving at the dendrites</td><td>Inputs $x_1, x_2, \dots$</td></tr>
@@ -107,11 +135,20 @@ $$y = \begin{cases}1 & \text{if } x_1 + x_2 + \dots + x_n \ge \Theta \text{ and 
 <tr><td>NOT</td><td>$x_1$ inhibitory</td><td>$\Theta = 0$</td><td>$x_1 = 0$: the sum 0 reaches 0, output 1. $x_1 = 1$: blocked, output 0</td></tr>
 </table></div>
 <div class="box"><b>Worked example: an alarm</b><p>Three sensors watch a house. The alarm should ring if at least two of them react: $\Theta = 2$. The owner has a key switch. It is an inhibitory input.</p><p>Sensors $(1,1,0)$, key 0: sum $2 \ge 2$, so the alarm rings (1).<br>Sensors $(1,1,1)$, key 1: the sum is 3, but the key blocks. Output 0.</p></div>
-<h3>From the threshold to the bias</h3>
-<p>"Sum at least $\Theta$" is the same as "sum minus $\Theta$ at least 0". So a perceptron uses the bias $b = -\Theta$. New are the <b>weights</b>, which can be learned: $y = 1$ if $w_1x_1 + w_2x_2 + b \ge 0$.</p>
+<h3>The perceptron: from the threshold to the bias</h3>
+<p>Rosenblatt's <b>perceptron</b> (1958) is the next step. It is also called <b>threshold logic unit (TLU)</b> or <b>linear threshold unit (LTU)</b>. "Sum at least $\Theta$" is the same as "sum minus $\Theta$ at least 0". So a perceptron uses the bias $b = -\Theta$. New are the <b>weights</b>, which can be learned: $y = 1$ if $w_1x_1 + w_2x_2 + b \ge 0$.</p>
+<div class="table"><table>
+<tr><th></th><th>McCulloch–Pitts neuron (1943)</th><th>Perceptron (1958)</th></tr>
+<tr><td>Inputs</td><td>only 0 or 1</td><td>any real numbers</td></tr>
+<tr><td>Weights</td><td>none (every input counts the same)</td><td>one weight for each input, <b>learned</b> from data</td></tr>
+<tr><td>Decision</td><td>sum $\ge$ threshold $\Theta$</td><td>weighted sum + bias, then an activation function</td></tr>
+<tr><td>Who sets it up?</td><td>you, by hand</td><td>the training</td></tr>
+<tr><td>Border between 0 and 1</td><td>a straight line</td><td>a straight line, too</td></tr>
+</table></div>
 
 <h2>The XOR problem</h2>
 <p>For two inputs, $w_1x_1 + w_2x_2 + b = 0$ is a <b>straight line</b>. The neuron says 1 on one side and 0 on the other side. Problems that can be solved with one straight line are called <b>linearly separable</b>.</p>
+<p><b>AND</b> and <b>OR</b> are linearly separable. Draw the four points with $x_1$ to the right and $x_2$ up, then draw the border $x_1 + x_2 = \Theta$. For AND it goes through $(2,0)$ and $(0,2)$: only the point $(1,1)$ reaches it. For OR it goes through $(1,0)$ and $(0,1)$: only $(0,0)$ stays below it.</p>
 <p><b>XOR</b> means "exactly one of the two": the outputs for $(0,0), (0,1), (1,0), (1,1)$ are 0, 1, 1, 0. The two 1-points lie in opposite corners. No straight line can separate them from the two 0-points.</p>
 <figure class="widget" data-widget="gates"></figure>
 <details><summary>Show me the proof that one neuron cannot do XOR</summary>
@@ -147,6 +184,17 @@ $$y = \begin{cases}1 & \text{if } x_1 + x_2 + \dots + x_n \ge \Theta \text{ and 
     { q: 'An inhibitory input of a McCulloch–Pitts neuron is 1. What is the output?', o: ['Always 0', 'Always 1', 'It depends on the threshold', 'The sum of the other inputs'], why: 'One active inhibitory input is enough to block the neuron.' },
     { q: 'Which three things made the deep learning boom possible?', o: ['More data, faster hardware (GPUs), better algorithms', 'Smaller images, fewer layers, no labels', 'Decision trees, k-NN and SVMs', 'Cheaper books, more universities, faster internet'], why: 'The basic ideas are older than 1990, but data, GPUs and training tricks were missing.' },
     { q: 'What is transfer learning?', o: ['Using a model trained on one task as the start for another task', 'Moving the data to a faster computer', 'Copying labels from one image to another', 'Training two models at the same time'], why: 'The learned features are reused, so you need much less data.' },
+    { q: 'What do the dendrites of a brain cell correspond to in an artificial neuron?', o: ['The inputs', 'The activation function', 'The bias', 'The learning rate'], why: 'Dendrites receive the signals. The synapse strength is the weight, and firing is the activation function.' },
+    { q: 'What started the "AI winter" around 1969?', o: ['Minsky and Papert showed that one perceptron cannot solve XOR', 'Backpropagation was published', 'GPUs became too expensive', 'The ImageNet competition ended'], why: 'The hopes were too high. After the XOR result, money and interest disappeared until about 1986.' },
+  ],
+  ask: [
+    ['Explain the difference between artificial intelligence, machine learning and deep learning.', 'AI is the general term for methods that let machines imitate human behaviour. Machine learning is a part of AI: the machine learns relationships from data without being explicitly programmed. Deep learning is a part of machine learning: it uses neural networks with many layers and very many parameters, and it learns the features itself.'],
+    ['Name three reasons why deep learning became important, and give one example for each.', '<b>Hardware</b> (GPUs, TPUs, more memory), <b>data</b> (big data, benchmark datasets such as ImageNet) and <b>algorithms</b> (better initialisation, ReLU, batch normalisation, optimisers, and free software such as PyTorch).'],
+    ['Name and explain three characteristics of deep neural networks.', '<b>Simplicity:</b> little preprocessing, no feature engineering. <b>Scalability:</b> parallel computing on GPUs, batch processing. <b>Flexibility and reuse:</b> networks can be extended and trained further with new data (transfer learning).'],
+    ['Describe the parts of a biological neuron. What is the matching part in an artificial neuron?', 'Dendrites receive signals: the inputs $x_i$. The strength of a synapse: the weight $w_i$. The cell body collects the signals: the weighted sum $z = \\sum_i w_ix_i + b$. The neuron fires along the axon: the activation function $f(z)$ gives the output.'],
+    ['What is the difference between a McCulloch–Pitts neuron and a perceptron?', 'The McCulloch–Pitts neuron has only binary inputs, no weights, and a fixed threshold. The perceptron takes real numbers, has one learnable weight for each input plus a bias, and applies an activation function. Both can only draw a straight border.'],
+    ['Why can one perceptron not solve XOR? How can you solve it?', 'The two classes are not linearly separable: the points with output 1 lie in opposite corners, so no single straight line can separate them. The solution is a hidden layer: for example, XOR = (OR) AND (NAND) with two hidden neurons and one output neuron.'],
+    ['When would you use classic machine learning instead of deep learning?', 'With little data, little computing power, or when people must understand the decision. Deep learning needs much data: its performance keeps growing with more data, while classic methods stop improving earlier.'],
   ],
 });
 
@@ -156,7 +204,9 @@ DL.lesson({
   body: String.raw`
 <h2>What does "learning" mean?</h2>
 <p>In <b>classic programming</b> you write the function: input goes in, your rules create the output. In <b>machine learning</b> you give examples, and the computer finds the function.</p>
-<p>Tom Mitchell's definition (1998) uses three letters. A program learns from <b>experience E</b>, for a <b>task T</b>, measured by <b>performance P</b>, if its performance at T gets better with E.</p>
+<p>Two famous definitions are good to know for the exam:</p>
+<p><b>Arthur Samuel (1959):</b> machine learning gives computers the ability to learn <b>without being explicitly programmed</b>.</p>
+<p><b>Tom Mitchell (1998)</b> is more exact and uses three letters. A program learns from <b>experience E</b>, for a <b>task T</b>, measured by <b>performance P</b>, if its performance at T gets better with E.</p>
 <div class="box"><b>Example</b><p>Spam filter: T = sort emails, E = emails already marked as spam or not spam, P = percentage of correctly sorted emails.</p></div>
 
 <h2>Four ways to learn</h2>
@@ -167,16 +217,31 @@ DL.lesson({
 <tr><td><b>Semi-supervised</b></td><td>A few labels, very many samples without labels</td><td>Pretrain on all images, then fine-tune on the labelled ones</td></tr>
 <tr><td><b>Reinforcement</b></td><td>No fixed data. An agent acts and gets rewards</td><td>AlphaGo learning to play Go</td></tr>
 </table></div>
-<p>A good <b>cluster</b> has samples that are close to each other and far from other clusters. In exam words: small intra-cluster distance, large inter-cluster distance.</p>
+<h3>Supervised: a teacher with an answer sheet</h3>
+<p>Each training sample is a pair (features, label). The model answers, you compare with the label, and you know at once how wrong it was. If the label is a <b>category</b>, the task is classification. If it is a <b>number</b>, it is regression.</p>
+<h3>Unsupervised: sorting without an answer sheet</h3>
+<p>There are only features, no labels, so there is no direct feedback. The model looks for hidden structure: which samples belong together? In maths words: it estimates the <b>probability density</b> behind the data (where are many samples, where are few?).</p>
+<p>A good <b>cluster</b> has samples that are close to each other and far from other clusters. In exam words: <b>small intra-cluster distance, large inter-cluster distance</b>.</p>
+<h3>Semi-supervised: a few answers, many samples</h3>
+<p>Labels are expensive because people must write them. So first you <b>pretrain</b> a network on the large unlabelled part (it learns to describe the data: representation learning). Then you use its weights as the start and train on the small labelled part (<b>fine-tuning</b>).</p>
+<h3>Reinforcement: learning by trying</h3>
+<p>It is a loop. Think of a computer game:</p>
+<ol>
+<li>The <b>agent</b> (the player) sees the <b>state</b> of the <b>environment</b> (the game).</li>
+<li>It chooses an <b>action</b> (jump, run, wait).</li>
+<li>The action changes the environment, and the agent gets a <b>reward</b> (a coin) or a punishment.</li>
+<li>Back to step 1. The goal is to collect as much reward as possible in the long run.</li>
+</ol>
 
 <h2>The machine learning pipeline</h2>
 <ol>
-<li><b>Data acquisition:</b> record images, sound or sensor values.</li>
-<li><b>Preprocessing:</b> clean, split, scale.</li>
-<li><b>Feature extraction:</b> turn each sample into a short list of useful numbers.</li>
-<li><b>Training or classification:</b> learn the model, then use it on new data.</li>
+<li><b>Data acquisition:</b> record images, sound or sensor values and store them as numbers. One sample is a long list of $n$ numbers.</li>
+<li><b>Preprocessing:</b> clean, transform, scale, and split into training, validation and test set. The list becomes shorter ($m$ numbers, $m \ll n$).</li>
+<li><b>Feature extraction:</b> turn each sample into a very short list of useful numbers ($z$ numbers, $z \ll m$). The sign $\ll$ means "much smaller than".</li>
+<li><b>Training phase:</b> a model (SVM, naive Bayes, logistic regression, …) learns from the features of the training and validation data.</li>
+<li><b>Test phase:</b> the finished model gives each new sample a class.</li>
 </ol>
-<p>Deep learning joins steps 3 and 4: the network learns the features itself.</p>
+<p>Deep learning joins feature extraction and training: the network learns the features itself.</p>
 <h3>Scaling the data</h3>
 <p>If one feature goes from 0 to 1 and another from 0 to 10,000, the big one wins every comparison. Scaling fixes that.</p>
 $$\text{min-max: } x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}} \qquad \text{z-score: } x' = \frac{x-\mu}{\sigma}$$
@@ -186,29 +251,39 @@ $$\text{min-max: } x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}} \qquad \text{z-
 <h3>Other preprocessing steps</h3>
 <ul>
 <li><b>Cleaning:</b> remove noise, wrong values and duplicates, and decide what to do with missing values.</li>
+<li><b>Transformation:</b> write the data in a more useful form. A colour photo becomes three tables of numbers (red, green, blue). A sound becomes a picture of its frequencies over time (a spectrogram, made with the Fourier transform).</li>
+<li><b>Feature engineering and selection:</b> build useful features by hand and drop the useless ones. Only classic machine learning needs this.</li>
 <li><b>Compression:</b> make the data smaller, for example with fewer features or lower image resolution.</li>
 <li><b>Augmentation:</b> create changed copies, for example rotated images (<a href="#/l/07-2">lecture 07-2</a>).</li>
 </ul>
 
 <h2>Classic models in one minute each</h2>
 <h3>Linear regression</h3><p>Draws the line (or plane) with the smallest squared error through the data and predicts a number. <a href="#/l/04-1">Lecture 04-1</a> explains it.</p>
-<h3>Decision tree</h3><p>Asks yes/no questions one after another. It chooses the question that separates the classes best (information gain, measured with Gini or entropy). It is <b>greedy</b>: at each step it takes the best question now and never goes back, so the whole tree is perhaps not the best one. Easy to understand, but it overfits quickly and small data changes can create a different tree.</p>
-<p>A tree can also predict numbers (<b>regression tree</b>). Then each leaf answers with the average of its training samples, and a question is good if it makes the squared error in the two groups small.</p>
+<ul><li><b>Univariate</b> (one input): $h_\theta(x) = \theta_0 + \theta_1 x$. Example: rent from the size of the flat.</li><li><b>Multivariate</b> ($n$ inputs): $h_\theta(x) = \theta_0 + \theta_1x_1 + \dots + \theta_nx_n$. Example: rent from size, age and distance to the centre.</li></ul>
+<p>The Greek letter $\theta$ (theta) stands for the parameters that the model learns. $\theta_0$ is the start value (bias), the others are weights.</p>
+<h3>Decision tree</h3><p>Asks yes/no questions one after another. It chooses the question that separates the classes best (information gain, measured with Gini or entropy). It is <b>greedy</b>: at each step it takes the best question now and never goes back, so the whole tree is perhaps not the best one.</p>
+<div class="table"><table><tr><th>Good</th><th>Bad</th></tr>
+<tr><td>easy to follow: you can read every decision</td><td>overfits quickly</td></tr>
+<tr><td>needs little data preparation and no scaling</td><td>low stability: small data changes can create a different tree</td></tr>
+<tr><td>works for classification and regression</td><td>greedy: perhaps not the best tree</td></tr></table></div>
+<p>A tree that predicts numbers is a <b>regression tree</b>. Each leaf answers with the average of its training samples, and a question is good if it makes the error in the two groups small (measured with MSE or MAE instead of Gini or entropy).</p>
 <div class="box"><b>Worked example: is this question good?</b><p>A node has 6 cats and 4 dogs. Gini $= 1 - 0.6^2 - 0.4^2 = 0.48$. (0 means: only one class, perfectly clean.)</p><p>The question "Does it bark?" gives two groups: 5 cats + 1 dog, and 1 cat + 3 dogs.<br>Gini left: $1 - (\frac56)^2 - (\frac16)^2 = 0.278$. Gini right: $1 - (\frac14)^2 - (\frac34)^2 = 0.375$.<br>Weighted by size: $0.6\cdot0.278 + 0.4\cdot0.375 = 0.317$.</p><p>The gain is $0.48 - 0.317 = 0.163$. The tree compares all questions and takes the one with the largest gain.</p></div>
-<h3>k-nearest neighbours (k-NN)</h3><p>Looks at the $k$ closest training samples and takes the majority vote (for regression: the average).</p>
+<h3>k-nearest neighbours (k-NN)</h3><p>Looks at the $k$ closest training samples and takes the majority vote (for regression: the average). "Close" is usually the normal straight-line distance (Euclidean distance) $\sqrt{(a_1-b_1)^2 + (a_2-b_2)^2 + \dots}$</p>
+<figure class="widget" data-widget="knn"></figure>
 <div class="table"><table><tr><th>Good</th><th>Bad</th></tr>
 <tr><td>very simple, no training phase</td><td>must keep all the data and is slow when used</td></tr>
 <tr><td>borders of any shape</td><td>features must be scaled, bad with many features</td></tr>
 <tr><td>new data can be added at any time</td><td>you must choose $k$: too small overfits, too large underfits</td></tr></table></div>
-<h3>Logistic regression</h3><p>A weighted sum followed by the sigmoid function, which gives a probability. The name says "regression", but it is used for <b>classification</b>. It is one single neuron, and its border between classes is a straight line. It is fast and its weights are easy to explain. <a href="#/l/04-1">Lecture 04-1</a> explains it.</p>
-<h3>Support vector machine (SVM)</h3><p>Looks for the border with the <b>largest margin</b> (the widest empty street) between the classes. The points at the edge of the street are the <b>support vectors</b>. Only they decide where the border is.</p>
+<h3>Logistic regression</h3><p>A weighted sum followed by the sigmoid function, which gives a probability. The name says "regression", but it is used for <b>classification</b>. It is one single neuron, and its border between classes is a straight line. It is fast and its weights are easy to explain. It rarely overfits, but it often underfits, because a straight border is too simple for many problems. <a href="#/l/04-1">Lecture 04-1</a> explains it.</p>
+<h3>Support vector machine (SVM)</h3><p>Looks for the border with the <b>largest margin</b> (the widest empty street) between the classes. The border is called a <b>hyperplane</b>: a line in 2D, a plane in 3D. The points at the edge of the street are the <b>support vectors</b>. Only they decide where the border is. The margin is the distance from the border to them.</p>
 <ul><li><b>Hard margin:</b> no point may be inside the street or on the wrong side. Works only if the classes are perfectly separable, and one outlier can spoil it.</li><li><b>Soft margin:</b> some mistakes are allowed, but each one costs a penalty.</li></ul>
-<p>The <b>kernel trick</b> works as if the data was moved to a higher dimension, where a straight border is enough.</p>
+<p>There is always a <b>trade-off</b>: a wide street allows more mistakes on the training data, a narrow street allows fewer mistakes but reacts to every outlier.</p>
+<p>The <b>kernel trick</b> works as if the data was moved to a higher dimension, where a straight border is enough. Example: red points in the middle, blue points in a ring around them. No line separates them. Now lift each point up by its distance from the middle: red stays low, blue is high, and a flat plane between them separates both. Common kernel functions: linear, polynomial, sigmoid, radial (RBF).</p>
 <h3>Ensembles: "together we are stronger"</h3>
 <ul>
-<li><b>Bagging:</b> train many models on different random parts of the data, in parallel, then vote or average.</li>
-<li><b>Boosting:</b> train models one after another. Each new model corrects the mistakes of the ones before.</li>
-<li><b>Stacking:</b> train different kinds of models. Another model learns how to combine their answers.</li>
+<li><b>Bagging:</b> train many models of the <b>same kind</b> on different random parts of the data, in parallel, then vote (classification) or average (regression).</li>
+<li><b>Boosting:</b> train models <b>one after another</b>. Each new model corrects the mistakes of the ones before. Examples: AdaBoost, gradient boosting.</li>
+<li><b>Stacking:</b> train <b>different kinds</b> of models. One more model (the <b>meta-model</b>) learns how to combine their answers.</li>
 </ul>
 <h3>Parametric or non-parametric?</h3>
 <p>A <b>parametric</b> model has a fixed number of parameters, no matter how much data you have: linear regression, logistic regression, neural networks. A <b>non-parametric</b> model grows with the data: k-NN, decision trees.</p>
@@ -224,6 +299,8 @@ $$\text{min-max: } x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}} \qquad \text{z-
 $$\text{Accuracy} = \frac{TP+TN}{\text{all}} \quad \text{Precision} = \frac{TP}{TP+FP} \quad \text{Recall} = \frac{TP}{TP+FN}$$
 $$F_1 = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}} \quad \text{FPR} = \frac{FP}{FP+TN} \quad \text{Specificity} = \frac{TN}{TN+FP}$$
 <div class="box easy"><b>In plain words</b><p><b>Precision:</b> when the model says "yes", how often is it right?<br><b>Recall:</b> of all real "yes" cases, how many did it find?</p></div>
+<div class="box trap"><b>Same thing, other name</b><p>The exam may use any of these names:</p>
+<p><b>Recall</b> = sensitivity = true positive rate (TPR)<br><b>Precision</b> = positive predictive value (PPV)<br><b>Specificity</b> = true negative rate (TNR) = $1 - \text{FPR}$<br><b>F1</b> = the harmonic mean of precision and recall. It is only high if <i>both</i> are high.</p></div>
 <div class="box"><b>Worked example: a test for an illness</b>
 <p>100 people, 12 are ill. The test finds 8 of them (TP = 8, FN = 4) and wrongly alarms 2 healthy people (FP = 2, TN = 86).</p>
 <p>Accuracy = 94/100 = <b>0.94</b>. Precision = 8/10 = <b>0.80</b>. Recall = 8/12 = <b>0.67</b>. F1 = <b>0.73</b>.</p>
@@ -233,7 +310,7 @@ $$F_1 = 2\cdot\frac{\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{R
 <h3>Two curves for all thresholds</h3>
 <p>The <b>ROC curve</b> shows recall against the false positive rate for every threshold. The area under it (<b>AUC</b>) is 1 for a perfect model and 0.5 for guessing. Its two ends are always the same:</p>
 <ul><li>Highest threshold: the model never says yes. Recall = 0 and FPR = 0, the point $(0,0)$.</li><li>Lowest threshold: the model always says yes. Recall = 1 and FPR = 1, the point $(1,1)$.</li></ul>
-<p>The <b>precision-recall curve</b> shows precision against recall. The best point is the top right corner. The area under it is called <b>AU-PRC</b>. Guessing gives about the share of positives: with 5% ill people, a guessing model has an AU-PRC of only 0.05.</p>
+<p>The <b>precision-recall curve</b> shows precision against recall. The best point is the top right corner. With a very high threshold the few "yes" answers are almost all correct (precision near 1, recall near 0). With threshold 0 everything is "yes" (recall = 1, low precision). The area under it is called <b>AU-PRC</b>. Guessing gives about the share of positives: with 5% ill people, a guessing model has an AU-PRC of only 0.05.</p>
 <div class="box keep"><b>Which curve?</b><p>With very few positives (rare illness, fraud) use the precision-recall curve. The ROC curve can look too good there, because the many true negatives keep the FPR small.</p></div>
 <h3>More than two classes</h3>
 <p>The confusion matrix gets one row and one column for each class. The <b>diagonal</b> holds the correct answers.</p>
@@ -257,6 +334,11 @@ $$\text{MSE} = \frac1m\sum_i(\hat y^{(i)}-y^{(i)})^2 \qquad \text{MAE} = \frac1m
 </ul>
 <div class="box easy"><b>In plain words</b><p>Underfitting is a student who did not study. Overfitting is a student who memorised last year's answers without understanding them. Both fail the new exam.</p></div>
 <figure class="widget" data-widget="fit"></figure>
+<h3>The bias–variance trade-off</h3>
+<p>Think of throwing darts. You train the same kind of model many times, each time with other training data. Every dart is one trained model, and the middle of the target is the truth.</p>
+<ul><li><b>Bias</b> = how far the <i>average</i> dart is from the middle. A wrong idea about the data.</li><li><b>Variance</b> = how far the darts are <i>spread</i>. The model reacts too much to random details of its training data.</li></ul>
+<figure class="widget" data-widget="biasvar"></figure>
+<p>A more complex model has less bias but more variance. You cannot make both small independently. The <b>total error</b> (bias² + variance + noise that nobody can remove) has a U-shape, and you want its lowest point. During training you see the same picture over time: the training error keeps falling, but the test error falls first and then <b>rises again</b>. From there on the model overfits.</p>
 
 <h2>Splitting the data</h2>
 <ul>
@@ -286,7 +368,19 @@ $$\text{MSE} = \frac1m\sum_i(\hat y^{(i)}-y^{(i)})^2 \qquad \text{MAE} = \frac1m
 $$\frac{\text{dist}_{\max} - \text{dist}_{\min}}{\text{dist}_{\min}} \;\longrightarrow\; 0 \quad\text{for } d\to\infty$$
 <p>Also, almost all of the space is in the <b>corners</b>. A square has $2^2 = 4$ corners, a cube has $2^3 = 8$, and with 8 features there are $2^8 = 256$ corners. A ball that just fits inside fills 79% of the square, but only 1.6% of the space with 8 features. So nearly every sample sits somewhere in a corner, far from the others.</p>
 <p>You need much more data, and overfitting becomes easier.</p>
-<p><b>PCA</b> (principal component analysis) reduces dimensions: centre the data, calculate the covariance matrix, find its eigenvectors, keep the ones with the largest eigenvalues, and project the data onto them.</p>`,
+
+<h2>PCA: fewer dimensions, almost the same information</h2>
+<p>If two features say nearly the same thing (height in cm and height in inches), you do not need both. <b>Principal component analysis (PCA)</b> finds new directions in which the data is spread the most, and keeps only the best ones.</p>
+<figure class="widget" data-widget="pca"></figure>
+<ol>
+<li><b>Centre</b> the data: subtract the mean of each feature.</li>
+<li>Calculate the <b>covariance matrix</b>. For two centred features $h$ and $u$: $\text{cov}(h,u) = \frac1n\sum_i h_iu_i$. It says how the features change together.</li>
+<li>Find its <b>eigenvectors</b> (the new directions) and <b>eigenvalues</b> (how much variance each direction holds).</li>
+<li><b>Keep</b> the $m$ eigenvectors with the largest eigenvalues, $m < d$.</li>
+<li><b>Project</b> every point onto them: $x' = x^Te$ (a dot product).</li>
+</ol>
+<div class="box"><b>Worked example</b><p>Covariance matrix $\begin{pmatrix}3&1\\1&3\end{pmatrix}$. Eigenvalues: $(3-\lambda)^2 - 1 = 0$, so $\lambda_1 = 4$ and $\lambda_2 = 2$.</p><p>For $\lambda_1 = 4$ the direction is $e = \frac{1}{\sqrt2}(1, 1)^T$. It holds $\frac{4}{4+2} = 67\%$ of the variance.</p><p>The centred point $(3, 1)$ becomes one single number: $x' = \frac{3 + 1}{\sqrt2} = 2.83$.</p></div>
+<p>The new features are <b>uncorrelated</b>, and PCA needs no labels. <a href="#/l/08-2">Lecture 08-2</a> compares PCA with autoencoders.</p>`,
   practice: [
     { q: '<p>A model gives TP = 30, FP = 10, FN = 20, TN = 40. Calculate accuracy, precision, recall, F1 and the false positive rate.</p>', hints: ['All samples together: 100.', 'Precision uses the "model says yes" cases. Recall uses the "really yes" cases.'], a: '<p>Accuracy = 70/100 = 0.70. Precision = 30/40 = 0.75. Recall = 30/50 = 0.60. F1 = 2·0.75·0.60/1.35 = 0.67. FPR = 10/50 = 0.20.</p>' },
     { q: '<p>For each case, say whether precision or recall is more important: (a) a cancer screening test, (b) a spam filter that deletes emails.</p>', hints: ['Which mistake hurts more: a false alarm or a missed case?'], a: '<p>(a) <b>Recall</b>. A missed illness is dangerous, and a false alarm can be checked again. (b) <b>Precision</b>. Deleting an important email is worse than seeing one spam email.</p>' },
@@ -307,5 +401,21 @@ $$\frac{\text{dist}_{\max} - \text{dist}_{\min}}{\text{dist}_{\min}} \;\longrigh
     { q: 'In a multi-class confusion matrix with the truth in rows, how do you get the recall of a class?', o: ['Diagonal value divided by the sum of its row', 'Diagonal value divided by the sum of its column', 'Diagonal value divided by all samples', 'Sum of the row divided by the sum of the column'], why: 'The row contains all real samples of this class. The column gives the precision.' },
     { q: 'What does a stratified split do?', o: ['It keeps the class proportions equal in all parts', 'It sorts the data by time', 'It removes rare classes', 'It uses every sample twice'], why: 'Otherwise a rare class could be missing in the test set.' },
     { q: 'What is the difference between a hard and a soft margin in an SVM?', o: ['A soft margin allows some points on the wrong side for a penalty', 'A hard margin is always wider', 'A soft margin has no support vectors', 'A hard margin works only with kernels'], why: 'A hard margin needs perfectly separable classes and is sensitive to outliers.' },
+    { q: 'Another name for recall is …', o: ['Sensitivity or true positive rate', 'Specificity or true negative rate', 'Positive predictive value', 'False positive rate'], why: 'TPR = TP / (TP + FN) = recall = sensitivity. Positive predictive value is precision.' },
+    { q: 'What does PCA use to decide which directions to keep?', o: ['The largest eigenvalues of the covariance matrix', 'The smallest eigenvalues of the covariance matrix', 'The class labels', 'The gradient of the loss'], why: 'The eigenvalue tells you how much variance lies in the direction of its eigenvector.' },
+    { q: 'You throw darts: all darts land close together, but far from the middle. What does it show?', o: ['High bias, low variance', 'Low bias, high variance', 'High bias, high variance', 'Low bias, low variance'], why: 'Close together means low variance. Far from the middle on average means high bias.' },
+    { q: 'What are the parts of the reinforcement learning loop?', o: ['Agent, action, environment, state, reward', 'Encoder, decoder, bottleneck', 'Training, validation, test', 'Query, key, value'], why: 'The agent sees the state, acts, changes the environment and gets a reward.' },
+  ],
+  ask: [
+    ['Compare supervised, unsupervised, semi-supervised and reinforcement learning.', '<b>Supervised:</b> every sample has a label (classification, regression). <b>Unsupervised:</b> no labels, find structure (clustering). <b>Semi-supervised:</b> few labelled and many unlabelled samples: pretrain, then fine-tune. <b>Reinforcement:</b> an agent acts in an environment and learns from rewards.'],
+    ['Describe the classic machine learning pipeline. What does deep learning change?', 'Data acquisition, preprocessing, feature extraction, training, then classification of new data. In deep learning the network learns the features itself, so hand-made feature extraction disappears.'],
+    ['Accuracy is 98%, but the model is useless. How is this possible? Which metrics would you use?', 'The classes are imbalanced: if 98% of the samples are negative, a model that always says "negative" gets 98%. Use precision, recall, F1 or the precision-recall curve for the rare class.'],
+    ['Explain the ROC curve and its two end points.', 'It shows TPR (y-axis) against FPR (x-axis) for all thresholds $\\delta$. With $\\delta = 1$ nothing is positive: point (0, 0). With $\\delta = 0$ everything is positive: point (1, 1). The area under the curve is 1 for a perfect classifier and 0.5 for guessing.'],
+    ['Explain the bias–variance trade-off.', 'Bias is the error from too simple assumptions (underfitting). Variance is the error from reacting too much to the training data (overfitting). With more complexity, bias falls and variance grows. The best model has the smallest total error.'],
+    ['How do you recognise overfitting, and what can you do against it?', 'The training error is small, but the validation error is much larger or rises again. Remedies: more data, augmentation, a smaller model, L1/L2 regularisation, dropout, early stopping.'],
+    ['What is the curse of dimensionality? Name three effects.', 'With each new feature the space grows exponentially. (1) You need exponentially more data for the same coverage. (2) Distances lose their meaning: the nearest and the farthest point are almost equally far. (3) The data is sparse and sits in the corners, so overfitting becomes easier.'],
+    ['Cross-validation has two purposes. Which ones?', '<b>Evaluation:</b> average the test results of all folds for an honest estimate. <b>Parameter search:</b> average the validation results for each setting, take the best one, train the final model and check it on a separate test set.'],
+    ['Compare bagging, boosting and stacking.', '<b>Bagging:</b> same algorithm, different random subsets, in parallel, then vote or average. <b>Boosting:</b> one after another, each corrects the errors before. <b>Stacking:</b> different algorithms, a meta-model combines them.'],
+    ['Write down the steps of PCA.', 'Centre the data, compute the covariance matrix, find eigenvectors and eigenvalues, keep the eigenvectors with the largest eigenvalues, project the data onto them.'],
   ],
 });

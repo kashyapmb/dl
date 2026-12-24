@@ -208,6 +208,19 @@ details > div { padding-bottom: .5rem; }
 .formulas th { width: 25%; }
 .formulas td:last-child { width: 36%; color: var(--soft); }
 
+/* mock exams */
+.side .exams a { grid-template-columns: 1fr auto; padding-top: .55rem; padding-bottom: .55rem; }
+.side .score { font-size: .95rem; font-weight: 600; color: var(--ok); font-variant-numeric: tabular-nums; }
+.side .back { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.side .back a { grid-template-columns: 1.6rem 1fr; }
+.side .back .icon { color: inherit; stroke-width: 1.8; }
+.exam-list { border-top: 1px solid var(--line); }
+.exam-list a { grid-template-columns: minmax(0, 1fr) auto 1.25rem; }
+.parts { padding-left: 1.6rem; margin-bottom: 1.25rem; }
+.parts > li { padding-left: .3rem; margin-bottom: .8rem; }
+.parts > li > :last-child { margin-bottom: 0; }
+.parts .worth { color: var(--soft); white-space: nowrap; }
+
 /* quiz */
 .q { border: 0; padding: 0; margin: 0 0 2.75rem; min-width: 0; }
 .q legend { font-weight: 600; font-size: 1.125rem; line-height: 1.45; padding: 0; margin-bottom: .85rem; }
@@ -269,6 +282,8 @@ details > div { padding-bottom: .5rem; }
   .path a { grid-template-columns: 2.6rem minmax(0, 1fr); gap: 0 .6rem; padding: .85rem .25rem; align-items: baseline; }
   .path .state { grid-column: 2; }
   .path a > .icon { display: none; }
+  .exam-list a { grid-template-columns: minmax(0, 1fr); }
+  .exam-list .state { grid-column: 1; }
   .box { padding: 1rem 1.1rem; }
   .task { padding: 1.1rem 1.1rem .4rem; }
   th, td { padding: .6rem .8rem; }

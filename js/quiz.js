@@ -51,21 +51,35 @@
   };
 
   const clockText = (sec) => `${sec < 0 ? '−' : ''}${Math.floor(Math.abs(sec) / 60)}:${String(Math.abs(sec) % 60).padStart(2, '0')}`;
-  Q.exam = () => {
-    const { tasks, minutes } = DL.exam, total = tasks.reduce((s, t) => s + t.points, 0), given = tasks.map(() => null);
-    let end = null;
-    const time = h('strong', {}, clockText(minutes * 60)), sum = h('span', {}, `Points: 0 of ${total}`), note = h('span', { role: 'status' });
+  /* Points that the student gave: { examId: [points of question 1, ...] } */
+  const allPoints = () => store.get('exams', {});
+  const pointsOf = (exam) => { const saved = allPoints()[exam.id]; return exam.tasks.map((_, i) => (Array.isArray(saved) && Number.isFinite(saved[i]) ? saved[i] : null)); };
+  const savePoints = (exam, given) => store.set('exams', { ...allPoints(), [exam.id]: given });
+  const add = (list) => list.reduce((s, p) => s + (p || 0), 0);
+  Q.examTotal = (exam) => add(exam.tasks.map((t) => t.points));
+  /* Text such as "62/90", or null if no question has points yet */
+  Q.examResult = (exam) => { const given = pointsOf(exam); return given.every((p) => p === null) ? null : `${add(given)}/${Q.examTotal(exam)}`; };
+
+  const examQuestion = (t, i, saved, onpoints) => h('section', { class: 'task' },
+    h('h2', {}, `${i + 1}. ${t.title} (${t.points} points)`), h('div', { html: t.intro }),
+    h('ol', { type: 'a', class: 'parts' }, t.parts.map((p) => h('li', {}, h('span', { html: p.q }), ' ', h('span', { class: 'worth' }, `(${p.points} ${p.points === 1 ? 'point' : 'points'})`)))),
+    h('details', {}, h('summary', {}, 'Show solution'), h('div', {}, h('ol', { type: 'a', class: 'parts' }, t.parts.map((p) => h('li', { html: p.a }))),
+      h('div', { class: 'points' }, h('label', { for: 'pt' + i }, 'My points'),
+        h('input', { id: 'pt' + i, type: 'number', min: 0, max: t.points, step: 0.5, value: saved, oninput: (e) => onpoints(e.target.value === '' ? null : Math.max(0, Math.min(t.points, +e.target.value || 0))) }), `of ${t.points}`))));
+
+  Q.exam = (exam, onchange) => {
+    const { tasks, minutes } = exam, total = Q.examTotal(exam);
+    let given = pointsOf(exam), end = null;
+    const time = h('strong', {}, clockText(minutes * 60)), sum = h('span', {}), note = h('span', { role: 'status' });
+    const score = () => { sum.textContent = `Points: ${add(given)} of ${total}`; };
     const start = button('Start the clock', () => {
       start.disabled = true; end = Date.now() + minutes * 60000;
       const tick = () => { if (!time.isConnected) return; const left = Math.round((end - Date.now()) / 1000); time.textContent = clockText(left); if (left <= 0 && !note.textContent) note.textContent = 'Time is up. Put your pen down and check your answers.'; setTimeout(tick, 1000); };
       tick();
     }, 'main');
-    const score = () => { sum.textContent = `Points: ${given.reduce((s, p) => s + (p || 0), 0)} of ${total}`; };
-    return h('div', { class: 'page' }, h('h1', {}, 'Mock exam'), h('p', { class: 'lead' }, `${total} points in ${minutes} minutes: about one minute for each point.`),
-      h('p', {}, 'Write your answers on paper, as in the real exam. Prepare your own three pages of notes and use only those. Open a solution when you have finished, then give yourself points honestly.'),
-      h('p', { class: 'meta' }, 'These are practice questions written for this site. They are not from a real exam, and the real exam can look different.'),
+    score();
+    return h('div', { class: 'page' }, h('h1', {}, `Mock exam ${exam.id}`), h('p', { class: 'lead' }, `${tasks.length} questions, ${total} points, ${minutes} minutes: about ${minutes / tasks.length} minutes for each question.`),
       h('div', { class: 'clock' }, time, start, sum, note),
-      tasks.map((t, i) => h('section', { class: 'task' }, h('h2', {}, `${i + 1}. ${t.title} (${t.points} points)`), h('div', { html: t.q }), h('details', {}, h('summary', {}, 'Show solution'), h('div', { html: t.a }),
-        h('div', { class: 'points' }, h('label', { for: 'pt' + i }, 'My points'), h('input', { id: 'pt' + i, type: 'number', min: 0, max: t.points, step: 0.5, oninput: (e) => { given[i] = Math.max(0, Math.min(t.points, +e.target.value || 0)); score(); } }), `of ${t.points}`)))));
+      tasks.map((t, i) => examQuestion(t, i, given[i], (points) => { given = given.map((p, k) => (k === i ? points : p)); savePoints(exam, given); score(); onchange(); })));
   };
 })(globalThis.DL);

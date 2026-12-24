@@ -13,16 +13,22 @@
     if (build) build(node, { ...node.dataset }); else node.textContent = 'This animation could not be loaded.';
   });
 
-  const TOOLS = [['#/review', 'Quiz mix'], ['#/exam', 'Mock exam'], ['#/formulas', 'Formulas']];
+  const TOOLS = [['#/review', 'Quiz mix'], ['#/exam', 'Mock exams'], ['#/formulas', 'Formulas']];
   const PARTS = [...new Set(DL.lessons.map((l) => l.part))].map((name) => ({ name, lessons: DL.lessons.filter((l) => l.part === name) }));
   const link = (href, ...kids) => h('a', { href, 'aria-current': location.hash === href ? 'page' : null }, ...kids);
+  const toolLink = ([href, text]) => h('a', { href, 'aria-current': (location.hash + '/').startsWith(href + '/') ? 'page' : null }, text);
+  const inExams = () => (location.hash + '/').startsWith('#/exam/');
 
   const drawNav = () => {
     const p = progress(), tick = () => h('span', { role: 'img', 'aria-label': 'done' }, icon('check'));
-    nav.replaceChildren(
-      ...PARTS.map(({ name, lessons }) => h('section', {}, h('h2', {}, name), h('ol', {}, lessons.map((l) => h('li', {}, link('#/l/' + l.id, h('span', { class: 'n' }, l.id), h('span', {}, l.title), p[l.id]?.done ? tick() : null)))))),
-      h('section', { class: 'extra' }, h('h2', {}, 'Exam tools'), h('ul', {}, TOOLS.map(([href, text]) => h('li', {}, link(href, text))))));
-    tools.replaceChildren(...TOOLS.map(([href, text]) => link(href, text)));
+    const examRow = (x) => h('li', {}, link('#/exam/' + x.id, h('span', {}, `Mock exam ${x.id}`), h('span', { class: 'score' }, DL.quiz.examResult(x))));
+    const lists = inExams()
+      ? [h('section', { class: 'exams' }, h('h2', {}, 'Mock exams'), h('ol', {}, DL.exams.map(examRow))), h('section', { class: 'back' }, h('ul', {}, h('li', {}, link('#/', h('span', {}, icon('prev')), 'All lectures'))))]
+      : PARTS.map(({ name, lessons }) => h('section', {}, h('h2', {}, name), h('ol', {}, lessons.map((l) => h('li', {}, link('#/l/' + l.id, h('span', { class: 'n' }, l.id), h('span', {}, l.title), p[l.id]?.done ? tick() : null))))));
+    nav.replaceChildren(...lists,
+      h('section', { class: 'extra' }, h('h2', {}, 'Exam tools'), h('ul', {}, TOOLS.map((t) => h('li', {}, toolLink(t))))));
+    tools.replaceChildren(...TOOLS.map(toolLink));
+    nav.setAttribute('aria-label', inExams() ? 'Mock exams' : 'Lectures');
   };
 
   /* The course as a network: one layer for each part, one neuron for each lecture */
@@ -45,7 +51,7 @@
       h('div', { class: 'map-parts', 'aria-hidden': 'true' }, PARTS.map((part) => h('span', {}, part.name))), say);
   };
 
-  const HOW = ['Read one lecture and play with every animation.', 'Do the practice tasks on paper before you open the solution.', 'Take the quiz. Your mistakes are saved in "Quiz mix".', 'When all lectures are done, write your own three pages of notes and take the mock exam.'];
+  const HOW = ['Read one lecture and play with every animation.', 'Do the practice tasks on paper before you open the solution.', 'Take the quiz. Your mistakes are saved in "Quiz mix".', 'When all lectures are done, write your own three pages of notes and take the mock exams.'];
   const home = () => {
     const p = progress(), next = DL.lessons.find((l) => !p[l.id]?.done), doneCount = DL.lessons.filter((l) => p[l.id]?.done).length;
     const state = (l) => { const q = p[l.id] || {}; return h('span', { class: 'state ' + (q.done ? 'ok' : '') }, q.done ? [icon('check'), ' Done'] : q.quiz ? `Quiz ${q.quiz}` : `${l.mins} min`); };
@@ -53,7 +59,7 @@
     return h('div', {},
       h('section', { class: 'intro' }, h('div', { class: 'wide' },
         h('div', {}, h('h1', {}, 'Deep learning, step by step'), h('p', { class: 'lead' }, 'Simple English, small numbers, and pictures you can play with. From the first neuron to transformers.'),
-          h('a', { class: 'btn main', href: next ? '#/l/' + next.id : '#/exam' }, !next ? 'All done: try the mock exam' : doneCount ? `Continue with lecture ${next.id}` : 'Start with lecture 01', icon('next')),
+          h('a', { class: 'btn main', href: next ? '#/l/' + next.id : '#/exam' }, !next ? 'All done: try a mock exam' : doneCount ? `Continue with lecture ${next.id}` : 'Start with lecture 01', icon('next')),
           h('p', { class: 'meta' }, `${doneCount} of ${DL.lessons.length} lectures done. Your progress stays in this browser.`)),
         courseMap(p, next))),
       h('div', { class: 'wide' },
@@ -89,7 +95,7 @@
 
   const pager = (prev, next) => h('nav', { class: 'pager', 'aria-label': 'Previous and next lecture' },
     prev ? h('a', { href: '#/l/' + prev.id }, icon('prev'), h('span', {}, h('small', {}, `Lecture ${prev.id}`), prev.title)) : null,
-    h('a', { class: 'to-next', href: next ? '#/l/' + next.id : '#/exam' }, h('span', {}, h('small', {}, next ? `Lecture ${next.id}` : 'After the last lecture'), next ? next.title : 'Mock exam'), icon('next')));
+    h('a', { class: 'to-next', href: next ? '#/l/' + next.id : '#/exam' }, h('span', {}, h('small', {}, next ? `Lecture ${next.id}` : 'After the last lecture'), next ? next.title : 'Mock exams'), icon('next')));
 
   const lessonPage = (l) => {
     const i = DL.lessons.indexOf(l), body = h('div', { html: l.body }), scoreText = h('p', { class: 'meta' });
@@ -121,11 +127,25 @@
       groups.map(({ l, title }) => [title, l.title]));
   };
 
+  const examsPage = () => h('div', { class: 'page' }, h('h1', {}, 'Mock exams'),
+    h('p', { class: 'lead' }, `${DL.exams.length} different exams in the format of the real one: 6 questions with 15 points each, 90 points in 90 minutes.`),
+    h('p', {}, 'Write your answers on paper. Prepare your own three pages of notes and use only those. Open a solution when you have finished, then give yourself points honestly. Your points are saved in this browser.'),
+    h('p', { class: 'meta' }, 'These are practice questions written for this site. They are not from a real exam, and the real exam can look different.'),
+    h('ol', { class: 'path exam-list' }, DL.exams.map((x) => h('li', {}, h('a', { href: '#/exam/' + x.id }, h('span', {}, h('strong', {}, `Mock exam ${x.id}`), h('span', { class: 'what' }, x.tasks.map((t) => t.title).join(', '))), h('span', { class: 'state' }, DL.quiz.examResult(x) || 'Not started'), icon('next'))))));
+
+  const examPage = (x) => {
+    const page = DL.quiz.exam(x, () => drawNav()), next = DL.exams[DL.exams.indexOf(x) + 1];
+    page.append(h('nav', { class: 'pager', 'aria-label': 'Next exam' }, next
+      ? h('a', { class: 'to-next', href: '#/exam/' + next.id }, h('span', {}, h('small', {}, 'Next'), `Mock exam ${next.id}`), icon('next'))
+      : h('a', { class: 'to-next', href: '#/review' }, h('span', {}, h('small', {}, 'All exams done'), 'Quiz mix'), icon('next'))));
+    return page;
+  };
+
   const route = () => {
-    const [, page, id] = location.hash.split('/'), lesson = DL.lessons.find((l) => l.id === id);
+    const [, page, id] = location.hash.split('/'), lesson = DL.lessons.find((l) => l.id === id), exam = DL.exams.find((x) => x.id === id);
     if (page === 'l' && lesson) return [lesson.title, lessonPage(lesson)];
     if (page === 'review') return ['Quiz mix', DL.quiz.review()];
-    if (page === 'exam') return ['Mock exam', DL.quiz.exam()];
+    if (page === 'exam') return exam ? [`Mock exam ${exam.id}`, examPage(exam)] : ['Mock exams', examsPage()];
     if (page === 'formulas') return ['Formulas', formulasPage()];
     return ['', home()];
   };

@@ -27,21 +27,21 @@
 
   /* The table on the cover of an exam: questions, possible and reached points, sum, grade.
      cols = [{ name, href, points (null = open) }], each with 15 possible points. goal = show the next better grade, not the current one. */
-  const nextGrade = (sum, total) => {
-    const step = [...T.SCALE].reverse().find(([percent]) => T.pointsFor(percent, total) > sum);
-    return step ? h('div', {}, h('span', {}, 'Next step'), h('strong', {}, step[1]), h('span', {}, `at ${T.pointsFor(step[0], total)} points`)) : h('div', { class: 'pass' }, h('span', {}, 'Goal reached'), h('strong', {}, '1.0'), h('span', {}, 'keep repeating'));
+  const nextGrade = (sum) => {
+    const step = [...T.SCALE].reverse().find(([points]) => points > sum), box = (grade, text) => h('div', {}, h('span', {}, 'Next step'), h('strong', {}, grade), h('span', {}, text));
+    return step ? box(step[1], `at ~${step[0]} points`) : sum < T.SAFE ? box('1.0', `safe at ${T.SAFE}`) : h('div', { class: 'pass' }, h('span', {}, 'Goal reached'), h('strong', {}, '1.0'), h('span', {}, 'keep repeating'));
   };
   W.sheet = ({ cols, caption, first, foot, goal }) => {
-    const open = cols.every((c) => c.points === null), sum = cols.reduce((n, c) => n + (c.points || 0), 0), total = cols.length * 15, passed = sum * 2 >= total;
+    const open = cols.every((c) => c.points === null), sum = cols.reduce((n, c) => n + (c.points || 0), 0), total = cols.length * 15, [best, pass] = [T.SCALE[0][0], T.SCALE.at(-1)[0]], passed = sum >= pass;
     return h('section', { class: 'sheet' + (open ? ' open' : ''), 'aria-label': caption },
       h('ol', { class: 'sheet-cols' }, cols.map((c, i) => h('li', {}, h('a', { href: c.href, onclick: c.onclick },
         h('span', { class: 'sheet-name' }, h('b', {}, String(i + 1)), h('span', { class: c.hide ? 'hide' : null }, c.name)), W.squares(c.points || 0, 15, `${c.points || 0} of 15 points`),
         h('span', { class: 'sheet-points' }, h('strong', {}, c.points === null ? '–' : String(c.points)), '/15'))))),
       h('div', { class: 'sheet-sum' }, h('div', {}, h('span', {}, first), h('strong', {}, open ? '–' : String(sum)), h('span', {}, `of ${total}`)),
-        goal ? nextGrade(sum, total) : h('div', { class: open ? null : passed ? 'pass' : 'low' }, h('span', {}, 'Grade'), h('strong', {}, open ? '–' : T.grade(sum, total)), h('span', {}, open || !passed ? `4.0 from ${T.pointsFor(50, total)}` : `1.0 from ${T.pointsFor(95, total)}`))),
+        goal ? nextGrade(sum) : h('div', { class: open ? null : passed ? 'pass' : 'low' }, h('span', {}, 'Grade'), h('strong', {}, open ? '–' : T.grade(sum, total)), h('span', {}, open || !passed ? `4.0 from ~${pass}` : `1.0 from ~${best}`))),
       foot ? h('p', { class: 'sheet-foot' }, foot) : null);
   };
-  W.SCALE_NOTE = 'The grade uses a common German scale: 50% is a 4.0 and 95% is a 1.0. Your exam may use another one.';
+  W.SCALE_NOTE = `The grade is only an estimate, based on an earlier exam: about ${T.SCALE.at(-1)[0]} points for a 4.0 and about ${T.SCALE[0][0]} for a 1.0. Your exam may use another scale, so aim for ${T.SAFE} or more.`;
 
   const BOX_ICONS = ['easy', 'trap', 'keep'];
   W.addBoxIcons = (root) => root.querySelectorAll('.box > b:first-child').forEach((b) => b.prepend(icon(BOX_ICONS.find((c) => b.parentNode.classList.contains(c)) || 'example')));

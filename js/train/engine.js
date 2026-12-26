@@ -77,8 +77,8 @@
     return Math.round((3 * M.mean(ls.map((l) => (l.done ? 1 : 0))) + 4 * M.mean(quiz) + (skills.length ? 8 * M.mean(level) : 0)) * 2) / 2;
   };
 
-  /* A common German scale: 50% is a 4.0, 95% is a 1.0. Every exam may use its own scale. */
-  T.SCALE = [[95, '1.0'], [90, '1.3'], [85, '1.7'], [80, '2.0'], [75, '2.3'], [70, '2.7'], [65, '3.0'], [60, '3.3'], [55, '3.7'], [50, '4.0']];
-  T.grade = (points, total) => (T.SCALE.find(([p]) => points * 100 >= p * total) || [0, '5.0'])[1];
-  T.pointsFor = (percent, total) => Math.ceil((percent * total) / 50) / 2;
+  /* Points of 90 for each grade: a rough estimate based on an earlier exam, no number is exact. The next exam may use another scale, so SAFE is the goal: a 1.0 with some points to spare. */
+  T.SCALE = [[67, '1.0'], [64, '1.3'], [61, '1.7'], [58, '2.0'], [55, '2.3'], [52, '2.7'], [49, '3.0'], [46, '3.3'], [43, '3.7'], [40, '4.0']];
+  T.SAFE = 75;
+  T.grade = (points, total) => (T.SCALE.find(([p]) => points * 90 >= p * total) || [0, '5.0'])[1];
 })(globalThis.DL);

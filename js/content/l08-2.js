@@ -36,12 +36,12 @@ loss = nn.functional.mse_loss(x_new, x)      # the target is the input itself</c
 <div class="box trap"><b>Why a normal autoencoder is bad at creating new data</b><p>It gives each image one fixed point $z$. Between those points there are gaps that the decoder never learned. A random $z$ often gives nonsense.</p></div>
 
 <h2>Variational autoencoder (VAE)</h2>
-<p>A VAE does not give a point. The encoder gives a <b>small cloud</b> for each input: a mean $\mu$ and a standard deviation $\sigma$. Then we take a random $z$ from this cloud. Clouds overlap, so the space has no gaps.</p>
+<p>A VAE does not give a point. The encoder gives a <b>small cloud</b> for each input: a mean $\mu$ and a standard deviation $\sigma$. (The lecture calls the $\sigma$ vector "variance". In $z = \mu+\sigma\odot\varepsilon$ it is used as the standard deviation.) Then we take a random $z$ from this cloud. Clouds overlap, so the space has no gaps.</p>
 <figure class="widget" data-widget="latent"></figure>
 <h3>The loss has two parts</h3>
 $$L = \underbrace{\|x-x'\|^2}_{\text{reconstruction}} + \underbrace{KL\big(N(\mu,\sigma^2)\,\|\,N(0,1)\big)}_{\text{regularisation}}$$
 <ul>
-<li><b>Reconstruction:</b> the output should look like the input.</li>
+<li><b>Reconstruction:</b> the output should look like the input. (The lecture writes $\|x-x'\|_2$ in the VAE loss and the squared norm for the autoencoder. The idea is the same. If a task gives a formula, use that one.)</li>
 <li><b>KL divergence:</b> all clouds should stay close to the standard normal distribution $N(0,1)$. KL measures how different two distributions are. It is 0 if they are equal.</li>
 </ul>
 <div class="table"><table>
@@ -72,11 +72,13 @@ kl = -0.5 * (1 + log_var - mu**2 - log_var.exp()).sum()</code></pre>
 <details><summary>The theory behind it: ELBO, step by step</summary>
 <p>We want the encoder $e_\phi(z|x)$ to be close to the true posterior $p(z|x)$. So we want a small KL divergence between them:</p>
 $$KL\big(e_\phi(z|x)\,\|\,p(z|x)\big) = \mathbb E_z\big[\log e_\phi(z|x)\big] - \mathbb E_z\big[\log p(x,z)\big] + \log p(x)$$
+<p>Here $\mathbb E_z$ is the average over codes $z$ that come from the encoder $e_\phi(z|x)$. <b>Where does the formula come from?</b> The definition is $KL = \mathbb E_z\big[\log e_\phi(z|x)-\log p(z|x)\big]$. Bayes gives $p(z|x) = \frac{p(x,z)}{p(x)}$, so $\log p(z|x) = \log p(x,z)-\log p(x)$. Put this in. $\log p(x)$ does not depend on $z$, so the average does not change it.</p>
 <p><b>Problem:</b> the left side and $\log p(x)$ are <b>intractable</b> (they cannot be calculated, because $p(x) = \int p(x|z)p(z)\,dz$ is an integral over all possible $z$). The two terms in the middle are <b>tractable</b>.</p>
 <p><b>Idea:</b> bring the tractable terms to one side:</p>
 $$\log p(x) - \underbrace{KL\big(e_\phi(z|x)\,\|\,p(z|x)\big)}_{\ge0} = \underbrace{\mathbb E_z\big[\log p(x,z)\big]-\mathbb E_z\big[\log e_\phi(z|x)\big]}_{\text{ELBO}}$$
 <p>A KL divergence is never negative. So the right side is never larger than $\log p(x)$: it is a lower limit, the <b>evidence lower bound (ELBO)</b>. With $p(x,z) = p(x|z)p(z)$ and the decoder $d_\theta(x|z)$ for $p(x|z)$:</p>
 $$\text{ELBO} = \mathbb E_{z}\big[\log d_\theta(x|z)\big] - KL\big(e_\phi(z|x)\,\|\,p(z)\big)$$
+<p>For this last step, use $\log p(x,z) = \log p(x|z)+\log p(z)$. The first part gives $\mathbb E_z[\log d_\theta(x|z)]$. The rest is $\mathbb E_z[\log p(z)-\log e_\phi(z|x)]$, and this is exactly $-KL\big(e_\phi(z|x)\,\|\,p(z)\big)$.</p>
 <p>We make the ELBO as <b>large</b> as possible. This is the same as making the VAE loss as <b>small</b> as possible: the first part becomes the reconstruction loss, the second part is the KL term.</p></details>
 
 <h2>Generative or discriminative?</h2>
@@ -93,6 +95,7 @@ $$\text{ELBO} = \mathbb E_{z}\big[\log d_\theta(x|z)\big] - KL\big(e_\phi(z|x)\,
 <tr><td>Examples</td><td>logistic regression, SVM, CNN classifier</td><td>VAE, GAN, diffusion models</td></tr>
 </table></div>
 <p>(Here $z$ stands for the class or the hidden code that belongs to $x$.)</p>
+<p>With one feature, the picture is simple. The discriminative model looks for the border with the <b>fewest wrong answers</b>. The generative model draws one bell curve for each class, and the best border is where the two curves <b>cross</b> (if both classes are equally common).</p>
 <h3>What does a generative model learn?</h3>
 <p>Imagine that all real cat photos come from an unknown distribution $p_d$ ($d$ for data). We only see examples from it. The model has its own distribution $p_\theta$, and training changes the weights $\theta$ until $p_\theta \approx p_d$. Then a random sample from $p_\theta$ looks like a real cat photo.</p>
 <p><b>How does it create a sample?</b> It starts with something simple: a random vector $z$ from a known distribution $p(z)$, for example $N(0,1)$, with only $m$ numbers. The generator network $g_\theta$ turns it into a full image with $n$ numbers, where $n$ is much larger than $m$.</p>
@@ -153,7 +156,7 @@ $$o_t = W_{hy}h_t + b_y, \qquad y_t = \sigma(o_t)$$
 $$\text{b} = \begin{pmatrix}1\\0\\0\end{pmatrix}\quad\text{a} = \begin{pmatrix}0\\1\\0\end{pmatrix}\quad\text{n} = \begin{pmatrix}0\\0\\1\end{pmatrix}$$
 <div class="table"><table><tr><th>Time $t$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Input</th><td>b</td><td>a</td><td>n</td><td>a</td><td>n</td></tr><tr><th>Correct next letter</th><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td></tr></table></div>
 <div class="box"><b>Worked example: the first step</b>
-<p>Two hidden neurons, $h_0 = 0$, no biases, softmax at the output (there are several classes).</p>
+<p>Two hidden neurons, $h_0 = 0$, no biases, softmax at the output (there are several classes). The lecture writes $y_t = \sigma(o_t)$ here too. If a task gives $\sigma$, use $\sigma$.</p>
 $$W_{xh} = \begin{pmatrix}0.5&1&-1\\-0.5&0.5&1\end{pmatrix},\qquad W_{hy} = \begin{pmatrix}-1&0\\1&-1\\0&1\end{pmatrix}$$
 <p><b>1.</b> $W_{xh}$ times the one-hot vector of "b" simply picks the first column: $(0.5, -0.5)^T$.</p>
 <p><b>2.</b> $h_1 = \tanh(0.5, -0.5)^T = (0.462, -0.462)^T$.</p>
@@ -207,6 +210,7 @@ $$\frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^T\sum_{k=1}^{t}\frac{\partial 
     { q: String.raw`<p>1% of all parts from a machine are broken. A camera reports 95% of the broken parts, but also 5% of the good ones. It reports a part. How likely is it that the part is really broken?</p>`, hints: ['Prior: 0.01 broken, 0.99 good.', 'Evidence = reported and broken + reported and good.'], a: String.raw`<p>$\frac{0.95\cdot0.01}{0.95\cdot0.01+0.05\cdot0.99} = \frac{0.0095}{0.059} = 0.16$. Only 16%, because broken parts are so rare.</p>` },
     { q: String.raw`<p>Use the letter RNN from above with $h_0 = 0$ and the input "n". Calculate $h_1$ and the scores. Which letter does the network predict? ($\tanh(1) = 0.762$)</p>`, hints: [String.raw`"n" picks the third column of $W_{xh}$.`], a: String.raw`<p>$h_1 = \tanh(-1, 1)^T = (-0.762, 0.762)^T$. Scores: $(0.762,\; -1.523,\; 0.762)^T$. "b" and "n" are equally likely, and "a" is the least likely. In "banana", "a" follows "n", so this is wrong: the network still needs training.</p>` },
     { q: String.raw`<p>Gradient clipping with the limit 2. The gradient is $g = (3, -4)$. What is the clipped gradient? What happens with $g = (1, 1)$?</p>`, hints: [String.raw`$\|g\| = \sqrt{9+16} = 5$. Multiply by limit / length.`], a: String.raw`<p>$g\cdot\frac25 = (1.2, -1.6)$. The length is now 2, the direction is the same. $(1,1)$ has the length 1.41, which is below 2, so it does not change.</p>` },
+    { q: String.raw`<p>An RNN (single numbers, tanh) reads three inputs. There is a loss at <b>every</b> time step: $L = L_1+L_2+L_3$.</p><p>a) Write $\frac{\partial L}{\partial w_{hh}}$ as a sum of all ways back. How many terms are there for $T = 3$, and how many for $T = 5$?</p><p>b) Calculate it for $w_{hh} = 0.5$, $h_0 = 0$, $h_1 = 0.4$, $h_2 = 0.5$, $h_3 = 0.6$. The errors at the three outputs are already known: $\frac{\partial L_1}{\partial h_1} = 0.1$, $\frac{\partial L_2}{\partial h_2} = -0.2$, $\frac{\partial L_3}{\partial h_3} = 0.5$.</p><p>c) Which part of the calculation shows the vanishing gradient?</p>`, hints: [String.raw`The error $\frac{\partial L_t}{\partial h_t}$ is short for $\frac{\partial L_t}{\partial y_t}\frac{\partial y_t}{\partial o_t}\frac{\partial o_t}{\partial h_t}$.`, String.raw`Slope of tanh at step $t$: $1-h_t^2$. Direct effect: $\frac{\partial h_t}{\partial w_{hh}} = (1-h_t^2)\,h_{t-1}$. One step back: $\frac{\partial h_t}{\partial h_{t-1}} = (1-h_t^2)\,w_{hh}$.`], a: String.raw`<p><b>a)</b> $L_1$ has one way, $L_2$ has two, $L_3$ has three:</p>$$\begin{aligned}\frac{\partial L}{\partial w_{hh}} &= \frac{\partial L_1}{\partial h_1}\frac{\partial h_1}{\partial w_{hh}}\\ &+ \frac{\partial L_2}{\partial h_2}\Big(\frac{\partial h_2}{\partial w_{hh}}+\frac{\partial h_2}{\partial h_1}\frac{\partial h_1}{\partial w_{hh}}\Big)\\ &+ \frac{\partial L_3}{\partial h_3}\Big(\frac{\partial h_3}{\partial w_{hh}}+\frac{\partial h_3}{\partial h_2}\frac{\partial h_2}{\partial w_{hh}}+\frac{\partial h_3}{\partial h_2}\frac{\partial h_2}{\partial h_1}\frac{\partial h_1}{\partial w_{hh}}\Big)\end{aligned}$$<p>$T = 3$: $1+2+3 = 6$ terms. $T = 5$: $1+2+3+4+5 = 15$ terms.</p><p><b>b)</b> Slopes: $1-0.4^2 = 0.84$, $\;1-0.5^2 = 0.75$, $\;1-0.6^2 = 0.64$.</p><p>Direct effects: $0.84\cdot0 = 0$, $\;0.75\cdot0.4 = 0.30$, $\;0.64\cdot0.5 = 0.32$. One step back: $\frac{\partial h_3}{\partial h_2} = 0.64\cdot0.5 = 0.32$.</p><ul><li>$L_1$: $0.1\cdot0 = 0$</li><li>$L_2$: $-0.2\cdot0.30 = -0.06$ (the way to step 1 is 0, because $h_0 = 0$)</li><li>$L_3$: $0.5\cdot0.32+0.5\cdot0.32\cdot0.30 = 0.160+0.048 = 0.208$ (the way to step 1 is 0 again)</li></ul><p>Sum: $\frac{\partial L}{\partial w_{hh}} = 0-0.06+0.208 = 0.148$.</p><p><b>c)</b> Every step back multiplies by $\frac{\partial h_t}{\partial h_{t-1}}$, here $0.32$. After many steps almost nothing is left.</p>` },
   ],
   ask: [
     ['What is the difference between feature selection, feature extraction and feature learning?', 'Selection: choose a part of the original features, they stay unchanged. Extraction (engineering): calculate new features from the old ones, usually fewer. Feature learning: a network finds good features automatically from the data.'],

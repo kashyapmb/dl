@@ -9,6 +9,7 @@ DL.lesson({
 <tr><td>Small models</td><td>Millions of parameters</td></tr>
 <tr><td>Data often fits into memory</td><td>Very large datasets</td></tr>
 </table></div>
+<p>Why so much data? A complex model with many input values needs many samples. With too few it overfits, and in many dimensions the data is spread very thin (the <a href="#/l/02">curse of dimensionality</a>).</p>
 <p>$\theta$ is a short name for <b>all parameters</b> (weights and biases) together. The loss is an average over all samples, where $L^{(i)}$ is the loss of sample $i$:</p>
 $$L(\theta) = \frac1m\sum_{i=1}^m L^{(i)}(\theta), \qquad \text{for example } L^{(i)}(\theta) = \tfrac12\big(f_\theta(x^{(i)})-y^{(i)}\big)^2$$
 <p>So the exact gradient needs <b>all</b> samples. With one million images, one single update would take very long. And all images together do not fit into the memory of the GPU.</p>
@@ -25,6 +26,13 @@ $$L(\theta) = \frac1m\sum_{i=1}^m L^{(i)}(\theta), \qquad \text{for example } L^
 <tr><td>Uses the GPU well?</td><td>yes, if it fits</td><td>no</td><td>yes</td></tr>
 </table></div>
 <p>$B$ is a <b>mini-batch</b>: a small random part of the training data. For $b=1$ you get SGD, for $b=m$ the classic method. The batch size $b$ is a hyperparameter. There is no rule for the best value, you have to try.</p>
+<p>How does SGD choose the "random $i$"? The algorithm of the lecture <b>shuffles</b> the data once per epoch and then takes every sample exactly once. That is why one epoch has exactly $m$ updates. Without matrices it needs three loops:</p>
+<pre><code>for each epoch:                      # loop 1
+    shuffle the samples
+    for each sample (x, y):          # loop 2: one update per sample
+        e = f(x) - y                 # error with the old weights
+        for j = 0, ..., p:           # loop 3: one weight after the other
+            theta[j] = theta[j] - a * e * x[j]    # x[0] = 1 for the bias</code></pre>
 <div class="box"><b>Worked example: one update with each method</b><p>Model $\hat y = \theta x$, start $\theta = 0$, $\alpha = 0.1$. Four samples $(x,y)$: $(1,2), (2,3), (3,7), (4,8)$.</p>
 <p>Gradient of one sample: $\nabla L^{(i)} = (\theta x-y)\,x$. At $\theta = 0$ this gives $-2,\ -6,\ -21,\ -32$.</p>
 <ul><li><b>Batch:</b> the average of all four is $-61/4 = -15.25$, so $\theta = 0 + 1.525 = 1.525$.</li><li><b>SGD</b> with sample 2: the gradient is $-6$, so $\theta = 0.6$.</li><li><b>Mini-batch</b> with samples 1 and 3: $(-2-21)/2 = -11.5$, so $\theta = 1.15$.</li></ul>
@@ -128,6 +136,7 @@ $$z_k = -\alpha\left(g_k + \beta g_{k-1} + \beta^2g_{k-2} + \beta^3g_{k-3} + \do
         x = x + z
         path.append(x)
     return path</code></pre><p><code>momentum(lambda x: 2 * x, 4, 0.1, 0.9, 3)</code> gives 4, 3.2, 1.84, 0.248, as in the table above.</p>` },
+    { q: String.raw`<p><b>One epoch with mini-batches and momentum.</b> Model $\hat y = \theta x$, $L^{(i)} = \frac12(\theta x-y)^2$, start $\theta_0 = 0$, $z_0 = 0$, $\alpha = 0.1$, $\beta = 0.5$. After shuffling, the two mini-batches are $B_1 = \{(1,2),(2,3)\}$ and $B_2 = \{(1,1),(3,4)\}$.</p><p>a) Do one epoch with momentum.<br>b) Do the same epoch without momentum and compare.<br>c) How many updates are there after 3 epochs?</p>`, hints: [String.raw`First the average gradient of the batch, then $z$, then $\theta$. The gradient of one sample is $(\theta x-y)x$.`, String.raw`For the second batch use the <b>new</b> $\theta$.`], a: String.raw`<p>a) Batch 1 at $\theta = 0$: gradients $-2$ and $-6$, average $-4$. $z_1 = 0.5\cdot0-0.1\cdot(-4) = 0.4$, $\theta_1 = 0.4$.</p><p>Batch 2 at $\theta = 0.4$: $(0.4-1)\cdot1 = -0.6$ and $(1.2-4)\cdot3 = -8.4$, average $-4.5$. $z_2 = 0.5\cdot0.4+0.45 = 0.65$, $\theta_2 = 1.05$.</p><p>b) $\theta_1 = 0.4$ and $\theta_2 = 0.4+0.45 = 0.85$. Both gradients point in the same direction, so momentum makes the second step longer.</p><p>c) 2 updates per epoch, so 6.</p>` },
   ],
   ask: [
     ['Compare batch, stochastic and mini-batch gradient descent.', 'Batch: all samples for one update. Exact gradient and smooth path, but slow and it needs much memory. SGD: one random sample. Very fast updates, almost no memory, but a very noisy path and no use of parallel hardware. Mini-batch: b samples. A compromise: less noise than SGD, can be vectorised on the GPU, and fits into memory.'],
@@ -138,6 +147,7 @@ $$z_k = -\alpha\left(g_k + \beta g_{k-1} + \beta^2g_{k-2} + \beta^3g_{k-3} + \do
     ['Vectorised or with loops: name advantages and disadvantages.', 'Loops: easy to follow and little memory, but nested loops are slow and the GPU is not used well. Vectorised: short and fast code with efficient libraries, but you must derive the matrix formula first and it needs much memory for large data.'],
     ['Training loss and validation loss are both still falling, but there is a gap. What do you recommend?', 'Continue training. The validation loss is still falling, so the model still gets better on new data. Stop when the validation loss stays the same or rises for some epochs.'],
     ['Why is training deep networks harder than training a linear regression?', 'The loss is not convex, so there are local minima and saddle points. The model has very many parameters, and it needs very large datasets, so using all data in every update costs too much time and memory.'],
+    [String.raw`Which function do we minimise in training, and what special form does it have? Why is this form important for SGD and mini-batches?`, String.raw`We minimise the loss function. It measures the error of the model and depends on the parameters $\theta$. It is an average over the samples: $L(\theta) = \frac1m\sum_iL^{(i)}(\theta)$. So its gradient is also an average of $m$ single gradients. An average can be estimated from a small random part: one sample (SGD) or a mini-batch.`],
   ],
   quiz: [
     { q: 'What is an epoch?', o: ['One full pass through the training data', 'One weight update', 'One mini-batch', 'One layer of the network'], why: 'One epoch contains many updates if you use mini-batches.' },

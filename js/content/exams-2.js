@@ -2,7 +2,7 @@
 (function (DL) {
   const R = String.raw;
   DL.mock([
-    { title: 'Classic machine learning', parts: [
+    { title: 'Classic machine learning', lesson: '02', parts: [
       ['Name the four types of learning and give one example for each.', 4,
         '<ul><li>Supervised: samples with labels, for example photos labelled "cat" or "dog".</li><li>Unsupervised: no labels, for example clustering customers into groups.</li><li>Semi-supervised: a few labels and very many samples without labels, for example medical images where only some are labelled.</li><li>Reinforcement learning: an agent acts and gets rewards, for example learning to play Go.</li></ul>'],
       [R`Class A has the points $(1,1), (1,3), (0,0)$. Class B has the points $(3,2), (4,4), (5,2)$. Classify the point $(2,2)$ with k-NN for $k = 1$ and for $k = 3$.`, 4,
@@ -12,7 +12,7 @@
       [R`Standardise the values $2, 4, 6$ with the z-score. Why is scaling important for k-NN? ($\sqrt{8/3} = 1.633$)`, 3,
         R`<p>$\mu = 4$, $\sigma = \sqrt{\frac{4+0+4}{3}} = 1.633$. Result: $-1.225,\; 0,\; 1.225$.</p><p>k-NN compares distances. Without scaling, the feature with the largest numbers decides almost alone.</p>`],
     ] },
-    { title: 'Derivatives and critical points', parts: [
+    { title: 'Derivatives and critical points', lesson: '03', parts: [
       [R`Calculate the derivatives of $x^2e^x$, $\ln(x^2+4)$ and $(2x-1)^3$.`, 6,
         R`<p>Product rule: $2xe^x+x^2e^x = (x^2+2x)e^x$.</p><p>Chain rule: $\frac{2x}{x^2+4}$.</p><p>Chain rule: $3(2x-1)^2\cdot2 = 6(2x-1)^2$.</p>`],
       [R`$f(x_1,x_2) = x_1^2+x_1x_2+x_2^2-3x_1$. Find the critical point.`, 4,
@@ -21,7 +21,7 @@
         R`<p>$H = [[2&1\\1&2]]$. $(2-\lambda)^2-1 = 0$ gives $\lambda = 1$ and $\lambda = 3$. Both are positive: a <b>minimum</b>. $H$ is the same everywhere, so $f$ is convex and the minimum is global.</p>`],
       [R`Calculate $\|x\|_1$ and $\|x\|_2$ for $x = (3,-4,0)^T$.`, 2, R`<p>$\|x\|_1 = 3+4+0 = 7$ and $\|x\|_2 = \sqrt{9+16} = 5$.</p>`],
     ] },
-    { title: 'Logistic regression', intro: R`<p>A model has $w = (0.5, 1)^T$ and $b = -1$. One sample is $x = (2,1)^T$ with the truth $y = 1$.</p>`, parts: [
+    { title: 'Logistic regression', lesson: '04-1', intro: R`<p>A model has $w = (0.5, 1)^T$ and $b = -1$. One sample is $x = (2,1)^T$ with the truth $y = 1$.</p>`, parts: [
       ['Why do we use cross-entropy and not the squared error for logistic regression? Give two reasons.', 3,
         '<p>With the sigmoid inside, the squared error is not convex: it can have flat regions and local minima. Cross-entropy is convex here. And cross-entropy gives a large gradient when the model is very wrong, while the squared error learns slowly there.</p>'],
       [R`Calculate $z$, $\hat y$ and the loss. ($\sigma(1) = 0.731$, $\ln 0.731 = -0.313$)`, 4,
@@ -31,7 +31,7 @@
       ['Write down the equation of the border between the classes for the old weights. What shape does it have?', 3,
         R`<p>The border is where $\hat y = 0.5$, so $z = 0$: $0.5x_1+x_2-1 = 0$, or $x_2 = 1-0.5x_1$. It is a straight line.</p>`],
     ] },
-    { title: 'Backpropagation with sigmoid', intro: R`<p>A network has 2 inputs, 2 hidden neurons and 1 output. All neurons use the <b>sigmoid</b> function, there are no biases, and $L = \frac12(\hat y-y)^2$.</p>$$x = [[1\\2]],\; W^{(1)} = [[0.5&-0.5\\0.25&0.5]],\; W^{(2)} = [[1\\-1]],\; y = 1$$<p>($\sigma(1) = 0.731$, $\sigma(0.5) = 0.622$, $\sigma(0.109) = 0.527$)</p>`, parts: [
+    { title: 'Backpropagation with sigmoid', lesson: '05', intro: R`<p>A network has 2 inputs, 2 hidden neurons and 1 output. All neurons use the <b>sigmoid</b> function, there are no biases, and $L = \frac12(\hat y-y)^2$.</p>$$x = [[1\\2]],\quad W^{(1)} = [[0.5&-0.5\\0.25&0.5]],\quad W^{(2)} = [[1\\-1]],\quad y = 1$$<p>($\sigma(1) = 0.731$, $\sigma(0.5) = 0.622$, $\sigma(0.109) = 0.527$)</p>`, parts: [
       ['Calculate the forward pass and the loss.', 5,
         R`<p>$z^{(1)} = [[0.5+0.5\\-0.5+1]] = [[1\\0.5]]$, $h = [[0.731\\0.622]]$, $z^{(2)} = 0.731-0.622 = 0.109$, $\hat y = 0.527$, $L = \frac12(0.527-1)^2 = 0.112$.</p>`],
       [R`Calculate $\delta^{(2)}$ and $\frac{\partial L}{\partial W^{(2)}}$.`, 4,
@@ -41,7 +41,7 @@
       ['Compare the size of the gradients in both layers. What problem do you see?', 1,
         '<p>The gradients of the first layer are smaller. With many sigmoid layers they become almost 0: the vanishing gradient problem.</p>'],
     ] },
-    { title: 'Regularisation', parts: [
+    { title: 'Regularisation', lesson: '07-2', parts: [
       ['How do you see overfitting in the training and validation curves?', 2,
         '<p>The training loss keeps falling, but the validation loss stops falling or goes up again. The gap between the curves grows.</p>'],
       [R`$w = 3$, $\alpha = 0.1$, $\lambda = 20$, $m = 200$. The average data gradient is $-0.4$. Calculate the new weight with L2 regularisation.`, 4,
@@ -57,7 +57,7 @@
     mask = np.random.rand(*H.shape) >= p
     return H * mask / (1 - p)</code></pre><p>Points: no change at test time (1), random mask with the shape of H (1), correct side of $p$ (1), scaling with $\frac{1}{1-p}$ (1).</p>`],
     ] },
-    { title: 'LSTM and GRU', parts: [
+    { title: 'LSTM and GRU', lesson: '08-3', parts: [
       ['Name the three gates of an LSTM and explain what each one does.', 3,
         '<p>Forget gate: how much of the old memory is kept. Input gate: how much new information is written. Output gate: how much of the memory is shown as the hidden state.</p>'],
       [R`LSTM: $F_t = 0.5$, $I_t = 1$, $O_t = 0.5$, $C_{t-1} = 2$, $\tilde C_t = 0.5$. Calculate $C_t$ and $h_t$. ($\tanh 1.5 = 0.905$)`, 4,
@@ -71,7 +71,7 @@
     ] },
   ]);
   DL.mock([
-    { title: 'From the first neuron to deep learning', parts: [
+    { title: 'From the first neuron to deep learning', lesson: '01', parts: [
       ['Compare a biological neuron with an artificial neuron. Name three pairs of parts that match.', 3,
         '<p>For example: dendrites (receive signals) and inputs; the strength of a synapse and a weight; the cell body adds the signals and the weighted sum; the axon with its signal and the output after the activation function.</p>'],
       [R`Build a McCulloch–Pitts neuron for "$x_1$ and not $x_2$". Which input is inhibitory, and what is $\Theta$? Check all four pairs of inputs.`, 4,
@@ -83,7 +83,7 @@
       ['Why did deep learning become so successful only after about 2009? Name three reasons.', 3,
         '<p>Much more data (for example ImageNet), fast hardware (GPUs), and better algorithms (for example ReLU, better initialisation, dropout, batch normalisation).</p>'],
     ] },
-    { title: 'Matrices', intro: R`<p>$A = [[1&2&0\\0&1&-1]]$, $\;B = [[2&1\\0&3\\1&-1]]$, $\;x = [[1\\2]]$.</p>`, parts: [
+    { title: 'Matrices', lesson: '03', intro: R`<p>$A = [[1&2&0\\0&1&-1]]$, $\;B = [[2&1\\0&3\\1&-1]]$, $\;x = [[1\\2]]$.</p>`, parts: [
       [R`Which of these products are possible, and what shape do they have? $AB$, $BA$, $Ax$, $A^Tx$`, 4,
         R`<p>$AB$: $2\times2$. $BA$: $3\times3$. $Ax$: not possible ($2\times3$ and $2\times1$). $A^Tx$: $3\times1$.</p>`],
       [R`Calculate $AB$.`, 4, R`<p>$AB = [[1\cdot2+0+0&1+6+0\\0+0-1&0+3+1]] = [[2&7\\-1&4]]$.</p>`],
@@ -92,7 +92,7 @@
       [R`Show that $X^TX$ is symmetric and positive semidefinite for every matrix $X$.`, 4,
         R`<p>Symmetric: $(X^TX)^T = X^T(X^T)^T = X^TX$.</p><p>Positive semidefinite: $v^TX^TXv = (Xv)^T(Xv) = \|Xv\|_2^2 \ge 0$ for every $v$.</p>`],
     ] },
-    { title: 'Softmax regression: one full step', intro: R`<p>A model has 2 inputs and 3 classes.</p>$$x = [[1\\2]],\; W = [[1&0&-1\\0.5&1&0]],\; b = [[0\\0\\1]]$$<p>The second class is correct. ($e^2 = 7.389$, $\ln 0.468 = -0.759$)</p>`, parts: [
+    { title: 'Softmax regression: one full step', lesson: '04-2', intro: R`<p>A model has 2 inputs and 3 classes.</p>$$x = [[1\\2]],\quad W = [[1&0&-1\\0.5&1&0]],\quad b = [[0\\0\\1]]$$<p>The second class is correct. ($e^2 = 7.389$, $\ln 0.468 = -0.759$)</p>`, parts: [
       ['Why is the truth written as a one-hot vector? Write it down.', 2,
         R`<p>$y = (0,1,0)^T$. The classes have no order, so we must not use the numbers 1, 2, 3 as values. A one-hot vector is also a probability distribution that we can compare with the output.</p>`],
       ['Calculate the scores, the probabilities and the loss.', 6,
@@ -102,7 +102,7 @@
       ['Check your result: what is the sum of the entries of the bias gradient, and why?', 2,
         R`<p>The sum is 0 (up to rounding). Both $\hat y$ and $y$ add up to 1, so their difference adds up to 0.</p>`],
     ] },
-    { title: 'A whole batch at once', parts: [
+    { title: 'A whole batch at once', lesson: '05', parts: [
       ['Write a NumPy function <code>forward(X, W1, b1, W2, b2)</code> for a batch with one sample per row. Use ReLU in the hidden layer and softmax at the output.', 5,
         R`<pre><code>def forward(X, W1, b1, W2, b2):
     H = np.maximum(0, X @ W1 + b1)
@@ -116,7 +116,7 @@
       ['Why do we call <code>optimizer.zero_grad()</code> in every PyTorch training step?', 2,
         '<p>PyTorch adds new gradients to the old ones. Without deleting them, the update would use the sum of the gradients of all earlier steps.</p>'],
     ] },
-    { title: 'Reading curves and counting steps', parts: [
+    { title: 'Reading curves and counting steps', lesson: '06', parts: [
       ['Three trainings end like this. (A) Training loss high, validation loss high. (B) Training loss very low, validation loss rising. (C) Both losses low and almost equal. Name each case and one good next action.', 6,
         '<ul><li>A: underfitting. Train longer, use a larger model, or use less regularisation.</li><li>B: overfitting. More data, augmentation, dropout, L2, or early stopping.</li><li>C: good fit. Stop here and measure once on the test set.</li></ul>'],
       ['10,000 samples, batch size 128, 3 epochs. How many updates are made in total? How many samples are in the last batch of each epoch?', 4,
@@ -126,7 +126,7 @@
       [R`Write down the momentum update. What does $\beta = 0$ mean, and what does $\beta = 0.9$ mean?`, 3,
         R`<p>$z_k = \beta z_{k-1}-\alpha\nabla f(x_{k-1})$, $x_k = x_{k-1}+z_k$. $\beta = 0$: normal gradient descent. $\beta = 0.9$: 90% of the last update is kept, so the path is smoother and faster in a constant direction.</p>`],
     ] },
-    { title: 'Convolution by hand', intro: R`<p>$$I = [[2&0&1&3\\1&1&0&2\\0&3&1&0\\2&1&0&1]],\qquad K = [[1&0\\-1&1]]$$</p>`, parts: [
+    { title: 'Convolution by hand', lesson: '08-1', intro: R`<p>$$I = [[2&0&1&3\\1&1&0&2\\0&3&1&0\\2&1&0&1]],\qquad K = [[1&0\\-1&1]]$$</p>`, parts: [
       [R`Calculate the output for stride 1 and no padding (as in a CNN, without turning the kernel).`, 6,
         R`<p>The output is $3\times3$. For example, top left: $1\cdot2+0\cdot0-1\cdot1+1\cdot1 = 2$.</p>$$[[2&-1&3\\4&-1&-1\\-1&2&2]]$$`],
       [R`Apply $2\times2$ max pooling with stride 2 to $I$.`, 3, R`<p>$[[2&3\\3&1]]$</p>`],

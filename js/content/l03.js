@@ -19,11 +19,11 @@ $$\lim_{x\to\bar x} f(x) = f(\bar x)$$
 <h2>Rules for derivatives</h2>
 <div class="table"><table>
 <tr><th>Rule</th><th>Formula</th><th>Example</th></tr>
-<tr><td>Power</td><td>$(x^n)' = n\,x^{n-1}$</td><td>$(5x^4)' = 20x^3$</td></tr>
+<tr><td>Power</td><td>$(x^n)' = n\,x^{n-1}$</td><td>$(2x^5)' = 10x^4$</td></tr>
 <tr><td>Sum</td><td>$(f+g)' = f' + g'$</td><td>$(x^2+x)' = 2x+1$</td></tr>
 <tr><td>Product</td><td>$(fg)' = f'g + fg'$</td><td>$(x\,e^x)' = e^x + x\,e^x$</td></tr>
 <tr><td>Quotient</td><td>$\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$</td><td>$\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$</td></tr>
-<tr><td><b>Chain</b></td><td>$f(g(x))' = f'(g(x))\cdot g'(x)$</td><td>$(\sin(x)^2)' = 2\sin(x)\cos(x)$</td></tr>
+<tr><td><b>Chain</b></td><td>$f(g(x))' = f'(g(x))\cdot g'(x)$</td><td>$(\cos(x)^3)' = -3\cos(x)^2\sin(x)$</td></tr>
 </table></div>
 <p>Also useful: $(e^x)' = e^x$, $(\ln x)' = \frac1x$, $(\sin x)' = \cos x$, $(\cos x)' = -\sin x$.</p>
 <h3>The chain rule is the most important one</h3>
@@ -32,7 +32,7 @@ $$\lim_{x\to\bar x} f(x) = f(\bar x)$$
 <figure class="widget" data-widget="chain"></figure>
 <div class="box"><b>Worked example</b><p>$f(x) = (3x+1)^2$. The outer function is $u^2$ with slope $2u$. The inner function is $3x+1$ with slope 3.</p>$$f'(x) = 2(3x+1)\cdot 3 = 18x + 6$$</div>
 <div class="box"><b>Three more, from easy to hard</b>
-<p><b>1.</b> $f(x) = e^{-x^2}$. Outer $e^u$, inner $-x^2$ with slope $-2x$: $\;f'(x) = -2x\,e^{-x^2}$.</p>
+<p><b>1.</b> $f(x) = e^{1-3x^2}$. Outer $e^u$, inner $1-3x^2$ with slope $-6x$: $\;f'(x) = -6x\,e^{1-3x^2}$.</p>
 <p><b>2.</b> $f(x) = \ln\sqrt{x^2+1}$. First make it simpler: $\sqrt{u} = u^{1/2}$, so $f(x) = \frac12\ln(x^2+1)$. Then $f'(x) = \frac12\cdot\frac{1}{x^2+1}\cdot2x = \frac{x}{x^2+1}$.</p>
 <p><b>3.</b> $f(x) = e^{\sin(2x)}$. Three functions, so three slopes: $e^{\sin(2x)}\cdot\cos(2x)\cdot2$.</p></div>
 <h3>Two derivatives you should know by heart</h3>
@@ -45,9 +45,15 @@ $$\sigma'(x) = -(1+e^{-x})^{-2}\cdot(-e^{-x}) = \frac{e^{-x}}{(1+e^{-x})^2} = \f
 <p>$\tanh(x) = \frac{e^x-e^{-x}}{e^x+e^{-x}}$. Call the top $u$ and the bottom $v$. Their derivatives are swapped: $u' = e^x+e^{-x} = v$ and $v' = e^x-e^{-x} = u$. Now use the quotient rule:</p>
 $$\tanh'(x) = \frac{u'v-uv'}{v^2} = \frac{v^2-u^2}{v^2} = 1-\left(\frac uv\right)^2 = 1-\tanh(x)^2$$</details>
 <p>Both curves look like a lying S. $\sigma$ goes from 0 to 1 with $\sigma(0) = 0.5$ and its steepest slope is 0.25. $\tanh$ goes from −1 to 1 with $\tanh(0) = 0$ and its steepest slope is 1. You may have to <b>draw</b> them in the exam.</p>
+<div class="box"><b>How to draw them in one minute</b>
+<div class="table"><table><tr><th>$x$</th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><th>$\sigma(x)$</th><td>0.12</td><td>0.27</td><td>0.5</td><td>0.73</td><td>0.88</td></tr>
+<tr><th>$\tanh(x)$</th><td>−0.96</td><td>−0.76</td><td>0</td><td>0.76</td><td>0.96</td></tr></table></div>
+<ol><li>Label both axes.</li><li>Draw dashed lines at the two limits: 0 and 1 for $\sigma$, −1 and 1 for $\tanh$. The curve comes close to them but never touches them.</li><li>Mark the point at $x = 0$ and two or three points from the table.</li><li>Draw a smooth S. $\tanh$ is steeper: it is almost flat at $x = \pm3$, $\sigma$ only at about $x = \pm6$.</li></ol></div>
 
 <h2>Many inputs: partial derivatives and the gradient</h2>
-<p>A loss depends on many weights. A <b>partial derivative</b> $\frac{\partial f}{\partial x_1}$ asks: what happens if I change only $x_1$ and keep all the others fixed? Treat the other variables like normal numbers.</p>
+<p>A loss depends on many weights. A <b>partial derivative</b> $\frac{\partial f}{\partial x_1}$ asks: what happens if I change only $x_1$ and keep all the others fixed? Treat the other variables like normal numbers. As a limit, only one input gets the small step $h$:</p>
+$$\frac{\partial f}{\partial x_1}(x) = \lim_{h\to0}\frac{f(x_1+h,\,x_2,\dots,x_n)-f(x_1,\,x_2,\dots,x_n)}{h}$$
 <p>The <b>gradient</b> $\nabla f$ is the list of all partial derivatives. It points in the direction where $f$ goes <b>up</b> most steeply. So to make a loss smaller, we walk in the direction of $-\nabla f$.</p>
 <div class="box"><b>Worked example</b><p>$f(x_1,x_2) = x_1^2 + 3x_1x_2$</p>
 <p>$\frac{\partial f}{\partial x_1} = 2x_1 + 3x_2$ (here $x_2$ is just a number) and $\frac{\partial f}{\partial x_2} = 3x_1$.</p>
@@ -67,7 +73,18 @@ $$\tanh'(x) = \frac{u'v-uv'}{v^2} = \frac{v^2-u^2}{v^2} = 1-\left(\frac uv\right
 </table></div>
 <div class="box"><b>Example for "no answer yet"</b><p>At $x = 0$, both $x^3$ and $x^4$ have $f' = 0$ and $f'' = 0$. But $x^4$ has a minimum there, and $x^3$ has a saddle point: it is flat for a moment and then goes up again.</p></div>
 
+<h3>Three graphs that belong together</h3>
+<p>Take $f(x) = x^3-6x^2$ with $f'(x) = 3x(x-4)$ and $f''(x) = 6x-12$.</p>
+<div class="table"><table>
+<tr><th>Graph of $f$</th><th>Graph of $f'$</th><th>Here</th></tr>
+<tr><td>goes up</td><td>above 0</td><td>$x < 0$ and $x > 4$</td></tr>
+<tr><td>goes down</td><td>below 0</td><td>$0 < x < 4$</td></tr>
+<tr><td>maximum</td><td>crosses 0 from plus to minus</td><td>$x = 0$, $f'' = -12$</td></tr>
+<tr><td>minimum</td><td>crosses 0 from minus to plus</td><td>$x = 4$, $f'' = 12$</td></tr>
+<tr><td>the bend changes: <b>inflection point</b></td><td>has its own minimum or maximum</td><td>$x = 2$, $f'' = 0$ and changes its sign</td></tr>
+</table></div>
 <h2>Finding minima</h2>
+<p>A point $a$ is a <b>local minimum</b> if $f(a) \le f(x)$ for all $x$ in a small area around $a$. It is a <b>global minimum</b> if $f(a) \le f(x)$ for <b>all</b> $x$. Picture two valleys: both have a lowest point, but only the deeper one is the global minimum.</p>
 <p>At a smooth minimum the slope is 0. So $\nabla f(a) = 0$ is <b>necessary</b>. Such a point is called a <b>critical point</b>. But it is not enough: it can also be a maximum or a <b>saddle point</b>.</p>
 <p>To decide, look at the second derivatives. For several variables they form the <b>Hessian matrix</b> $H$. In row $i$ and column $j$ you first derive by $x_i$ and then by $x_j$:</p>
 $$H = \begin{pmatrix}\frac{\partial^2f}{\partial x_1^2} & \frac{\partial^2f}{\partial x_1\partial x_2}\\[4pt] \frac{\partial^2f}{\partial x_2\partial x_1} & \frac{\partial^2f}{\partial x_2^2}\end{pmatrix}$$
@@ -78,21 +95,53 @@ $$H = \begin{pmatrix}\frac{\partial^2f}{\partial x_1^2} & \frac{\partial^2f}{\pa
 <tr><td>positive definite</td><td>all positive</td><td>local minimum</td></tr>
 <tr><td>negative definite</td><td>all negative</td><td>local maximum</td></tr>
 <tr><td>indefinite</td><td>positive and negative</td><td>saddle point</td></tr>
+<tr><td>only semidefinite</td><td>no mixed signs, but at least one is 0</td><td>no answer yet, look closer</td></tr>
 </table></div>
 <div class="box"><b>Worked example: a saddle point</b><p>$f(x_1,x_2) = x_1^2 - x_2^2$. The gradient $(2x_1, -2x_2)^T$ is 0 at $(0,0)$. The Hessian has the eigenvalues 2 and −2: one positive, one negative. So it is a saddle point: up in one direction, down in the other, like a horse saddle.</p></div>
 <figure class="widget" data-widget="surface"></figure>
+<h3>How to find the eigenvalues by hand</h3>
+<p>Subtract $\lambda$ from every number on the diagonal and set the determinant to 0: $\det(H-\lambda I) = 0$. For a $2\times2$ matrix the determinant is $\det\begin{pmatrix}a&b\\c&d\end{pmatrix} = ad-bc$.</p>
+<div class="box"><b>Worked example</b><p>$H = \begin{pmatrix}5&2\\2&2\end{pmatrix}$: $\;(5-\lambda)(2-\lambda)-2\cdot2 = \lambda^2-7\lambda+6 = 0$. The solutions are $\lambda = 1$ and $\lambda = 6$. Both are positive, so $H$ is positive definite.</p>
+<p><b>Check:</b> the eigenvalues add up to the sum of the diagonal ($1+6 = 5+2$), and their product is the determinant ($1\cdot6 = 5\cdot2-2\cdot2$).</p>
+<p><b>The same without eigenvalues:</b> calculate $x^THx$ and write it as a sum of squares. $5x_1^2+4x_1x_2+2x_2^2 = (2x_1+x_2)^2+x_1^2+x_2^2$. This is above 0 for every $x\ne0$ ✓</p></div>
+<ul>
+<li>Diagonal matrix: the eigenvalues are the numbers on the diagonal.</li>
+<li>$2\times2$ matrix with a negative determinant: one eigenvalue is positive and one is negative. At a critical point this is always a saddle point.</li>
+<li>One variable stands alone (only zeros in the rest of its row and column): its diagonal number is one eigenvalue. Use the $2\times2$ rule for the rest.</li>
+</ul>
 <div class="box"><b>Worked example with three variables</b>
 <p>$f(x) = x_1^2 + x_1x_2 + x_2^2 + x_3^2 - 3x_1 - 2x_3$</p>
 <p><b>1. Gradient:</b> $\nabla f = (2x_1+x_2-3,\;\; x_1+2x_2,\;\; 2x_3-2)^T$</p>
 <p><b>2. Set it to 0:</b> the second equation gives $x_1 = -2x_2$. Put this into the first: $-4x_2 + x_2 = 3$, so $x_2 = -1$ and $x_1 = 2$. The third gives $x_3 = 1$. The critical point is $(2,-1,1)$.</p>
 <p><b>3. Hessian:</b></p>
 $$H = \begin{pmatrix}2&1&0\\1&2&0\\0&0&2\end{pmatrix} \quad\text{with eigenvalues } 3,\;2,\;1$$
-<p>All are positive, so it is a <b>local minimum</b> with $f(2,-1,1) = -4$.</p>
+<p>How to get them: $x_3$ stands alone, so one eigenvalue is 2. The other two come from $(2-\lambda)^2-1 = 0$, so $\lambda = 1$ and $\lambda = 3$.</p>
+<p>All are positive, so it is a <b>local minimum</b> with $f(2,-1,1) = -4$. Here $H$ is the same everywhere, so $f$ is strictly convex, and this is also the only global minimum.</p>
 <p><b>The same check with $x^THx$:</b> $2x_1^2 + 2x_1x_2 + 2x_2^2 + 2x_3^2 = x_1^2 + x_2^2 + (x_1+x_2)^2 + 2x_3^2$. A sum of squares is above 0 for every $x\ne0$. ✓</p></div>
 
+<div class="box"><b>Worked example: more than one critical point</b>
+<p>$f(x_1,x_2) = x_1^2+x_2^2+x_1x_2^2$</p>
+<p><b>1. Gradient:</b> $\nabla f = (2x_1+x_2^2,\;\; 2x_2+2x_1x_2)^T$</p>
+<p><b>2. Set it to 0.</b> The second equation is a product: $2x_2(1+x_1) = 0$. A product is 0 if one of its factors is 0. So there are <b>two cases</b>:</p>
+<ul><li>$x_2 = 0$: the first equation gives $x_1 = 0$. The point is $(0,0)$.</li>
+<li>$x_1 = -1$: the first equation gives $x_2^2 = 2$. The points are $(-1,\sqrt2)$ and $(-1,-\sqrt2)$.</li></ul>
+<p><b>3. Hessian:</b> this time it depends on the point. So put in every point:</p>
+$$H = \begin{pmatrix}2&2x_2\\2x_2&2+2x_1\end{pmatrix},\quad H(0,0) = \begin{pmatrix}2&0\\0&2\end{pmatrix},\quad H(-1,\pm\sqrt2) = \begin{pmatrix}2&\pm2\sqrt2\\\pm2\sqrt2&0\end{pmatrix}$$
+<p>At $(0,0)$ both eigenvalues are 2: a <b>local minimum</b>. At the other two points the eigenvalues are 4 and −2: two <b>saddle points</b>.</p>
+<p>The minimum is only local. $f(0,0) = 0$, but $f(-2,3) = 4+9-18 = -5$ is lower.</p></div>
+<div class="box trap"><b>Common mistake</b><p>Do not divide the equation $2x_2(1+x_1) = 0$ by $x_2$. You would lose the case $x_2 = 0$, and with it the minimum.</p></div>
+<h3>What if an eigenvalue is 0?</h3>
+<ul>
+<li><b>Positive, negative and 0</b>, for example 3, −5, 0: the matrix is still indefinite. The point is no minimum and no maximum.</li>
+<li><b>Only positive and 0</b> (positive semidefinite): the Hessian gives no answer. Look at the function itself. At $(0,0)$ both $x_1^2+x_2^4$ and $x_1^2+x_2^3$ have the eigenvalues 2 and 0. The first one is never below 0, so it is a minimum. The second one is negative for $x_1 = 0$, $x_2 < 0$, so it is not.</li>
+</ul>
+<h3>The way without a Hessian</h3>
+<p>Walk away from the critical point along one axis at a time. If $f$ gets larger in one direction and smaller in another, the point is no minimum and no maximum.</p>
+<p>Example: $f(x_1,x_2) = 3x_1^2-5x_2^4$ at $(0,0)$, where $f = 0$. Along $x_1$: $f(t,0) = 3t^2 > 0$. Along $x_2$: $f(0,t) = -5t^4 < 0$. So it is a saddle point ✓</p>
 <h2>Convex functions: only one valley</h2>
 <p>A function is <b>convex</b> if the straight line between any two points of its graph never lies below the graph:</p>
 $$f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda) f(x_2), \quad \lambda\in[0,1]$$
+<p><b>Strictly convex</b> means: for $x_1 \ne x_2$ and $\lambda\in(0,1)$ there is a real "$<$" and never "$=$". $f$ is (strictly) <b>concave</b> if $-f$ is (strictly) convex.</p>
 <p>Why do we care? For a convex function, <b>every local minimum is a global minimum</b>. You cannot get stuck in a wrong valley.</p>
 <figure class="widget" data-widget="convex"></figure>
 <div class="table"><table>
@@ -104,7 +153,7 @@ $$f(\lambda x_1 + (1-\lambda)x_2) \le \lambda f(x_1) + (1-\lambda) f(x_2), \quad
 <ul>
 <li>Convex: $x^2$, $|x|$, $e^x$, ReLU. Not convex: $\sin(x)$.</li>
 <li>Test with one variable: if $f''(x) \ge 0$ everywhere, $f$ is convex. If $f''(x) > 0$ everywhere, it is strictly convex.</li>
-<li>With many variables: if the Hessian is positive semidefinite everywhere, $f$ is convex.</li>
+<li>With many variables: if the Hessian is positive semidefinite everywhere, $f$ is convex. If it is positive definite everywhere, $f$ is <b>strictly</b> convex. With one variable the Hessian has only one number, $f''(x)$, so this is the same test.</li>
 </ul>
 <h3>How to prove that a function is convex (or not)</h3>
 <p><b>To show "not convex", one example is enough.</b> Take $\sin(x)$ with $x_1 = 0$, $x_2 = \pi$, $\lambda = 0.5$. The graph in the middle is $\sin(\frac\pi2) = 1$. The connecting line is at $0.5\cdot0 + 0.5\cdot0 = 0$. The line is <i>below</i> the graph, so $\sin$ is not convex.</p>
@@ -159,9 +208,9 @@ $$\begin{pmatrix}w_{11}&w_{21}&b_1\\w_{12}&w_{22}&b_2\end{pmatrix}\begin{pmatrix
 <h2>Norms: how long is a vector?</h2>
 $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
 <div class="box"><b>Example</b><p>$x = (3,-4)^T$: $\|x\|_1 = 7$ (walk along the streets) and $\|x\|_2 = \sqrt{9+16} = 5$ (fly in a straight line).</p></div>
-<p>Both belong to one family, the <b>$L_p$ norm</b>: $\|x\|_p = \left(\sum_i|x_i|^p\right)^{1/p}$. For very large $p$ only the largest value counts: $\|x\|_\infty = \max_i|x_i|$, here 4.</p>
+<p>Both belong to one family, the <b>$L_p$ norm</b>: $\|x\|_p = \left(\sum_i|x_i|^p\right)^{1/p}$. (The slides write it for $p > 0$. All three rules below are true only for $p \ge 1$.) For very large $p$ only the largest value counts: $\|x\|_\infty = \max_i|x_i|$, here 4.</p>
 <p>Every norm must follow three rules:</p>
-<ol><li>$\|x\| \ge 0$, and it is 0 only for the zero vector.</li><li>$\|c\,x\| = |c|\cdot\|x\|$. Twice as long a vector has twice the norm.</li><li>$\|x+y\| \le \|x\| + \|y\|$ (<b>triangle inequality</b>). A detour is never shorter than the direct way.</li></ol>
+<ol><li>$\|x\| \ge 0$, and it is 0 only for the zero vector (<b>positive definiteness</b>).</li><li>$\|c\,x\| = |c|\cdot\|x\|$ (<b>positive homogeneity</b>). Twice as long a vector has twice the norm.</li><li>$\|x+y\| \le \|x\| + \|y\|$ (<b>triangle inequality</b>). A detour is never shorter than the direct way.</li></ol>
 <p><b>Unit vector:</b> divide a vector by its length, and it has length 1 but the same direction. For $x = (3,-4)^T$: $\frac{x}{\|x\|_2} = (0.6, -0.8)^T$, and $\sqrt{0.36+0.64} = 1$ ✓</p>
 <p>$\|x-y\|_2$ is the distance between two points. The loss functions of the next lecture use exactly this.</p>
 <p>We need the L2 norm again in <a href="#/l/07-2">lecture 07-2</a>, to keep weights small.</p>`,
@@ -174,6 +223,9 @@ $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
     { q: String.raw`<p>Show that $H = X^TX$ is positive semidefinite for every matrix $X$.</p>`, hints: [String.raw`Look at $v^TX^TXv$ and use $(Xv)^T = v^TX^T$.`], a: String.raw`<p>$v^TX^TXv = (Xv)^T(Xv) = \|Xv\|_2^2 \ge 0$ for every $v$. This is why the loss of linear regression is convex.</p>` },
     { q: String.raw`<p>Let $f(x) = -\ln\sigma(x)$ (the cross-entropy for a sample with $y=1$). (a) Show that $f'(x) = \sigma(x)-1$. (b) Show that $f$ is strictly convex.</p>`, hints: [String.raw`Chain rule: outer function $-\ln u$ with slope $-\frac1u$, inner function $\sigma(x)$.`, String.raw`For (b), derive once more. The derivative of $\sigma$ is $\sigma(1-\sigma)$. Is it always positive?`], a: String.raw`<p>(a) $f'(x) = -\frac{1}{\sigma(x)}\cdot\sigma(x)(1-\sigma(x)) = -(1-\sigma(x)) = \sigma(x)-1$.</p><p>(b) $f''(x) = \sigma(x)(1-\sigma(x)) = \frac{e^{-x}}{(1+e^{-x})^2}$. Both factors lie between 0 and 1, so $f''(x) > 0$ for every $x$. So $f$ is strictly convex. ✓</p>` },
     { q: String.raw`<p>$A = \begin{pmatrix}2&1\\0&3\end{pmatrix}$, $B = \begin{pmatrix}1&-1\\4&2\end{pmatrix}$. Calculate $AB$, $BA$ and check $(AB)^T = B^TA^T$.</p>`, hints: ['Row of the left matrix times column of the right matrix.'], a: String.raw`<p>$AB = \begin{pmatrix}6&0\\12&6\end{pmatrix}$, $BA = \begin{pmatrix}2&-2\\8&10\end{pmatrix}$. They are different: the order matters.</p><p>$(AB)^T = \begin{pmatrix}6&12\\0&6\end{pmatrix}$ and $B^TA^T = \begin{pmatrix}1&4\\-1&2\end{pmatrix}\begin{pmatrix}2&0\\1&3\end{pmatrix} = \begin{pmatrix}6&12\\0&6\end{pmatrix}$ ✓</p>` },
+    { q: String.raw`<p>Let $f(x_1,x_2) = x_1^2x_2 - 2x_1^2 - x_2^2$. Find <b>all</b> critical points and decide what type they are.</p>`, hints: ['The first equation is a product. Which two cases are there?', 'The Hessian contains x. Put in every point separately.', 'For a 2 × 2 matrix: if the determinant is negative, the eigenvalues have different signs.'], a: String.raw`<p>$\nabla f = (2x_1x_2-4x_1,\; x_1^2-2x_2)^T$. The first equation is $2x_1(x_2-2) = 0$.</p><p>Case $x_1 = 0$: then $x_2 = 0$. Case $x_2 = 2$: then $x_1^2 = 4$, so $x_1 = \pm2$. Critical points: $(0,0)$, $(2,2)$, $(-2,2)$.</p>$$H = \begin{pmatrix}2x_2-4&2x_1\\2x_1&-2\end{pmatrix}$$<p>$(0,0)$: eigenvalues −4 and −2, a <b>local maximum</b>. $(\pm2,2)$: the determinant is $0\cdot(-2)-(\pm4)^2 = -16 < 0$, so two <b>saddle points</b>.</p>` },
+    { q: String.raw`<p>$A = \begin{pmatrix}4&-2\\-2&1\end{pmatrix}$. Calculate the eigenvalues. Is $A$ positive definite, positive semidefinite or indefinite? Check your answer with $x^TAx$.</p>`, hints: [String.raw`Solve $(4-\lambda)(1-\lambda)-(-2)(-2) = 0$.`, String.raw`$x^TAx = 4x_1^2-4x_1x_2+x_2^2$ is a complete square.`], a: String.raw`<p>$\lambda^2-5\lambda = 0$ gives $\lambda = 0$ and $\lambda = 5$. No eigenvalue is negative, but one is 0: $A$ is positive <b>semi</b>definite, not positive definite.</p><p>Check: $x^TAx = (2x_1-x_2)^2 \ge 0$. It is 0 for $x = (1,2)^T$, although this is not the zero vector. ✓</p>` },
+    { q: String.raw`<p>Let $g(x) = -\ln(1-\sigma(x))$ (the cross-entropy for a sample with $y=0$). Calculate $g'(x)$ and $g''(x)$. Is $g$ convex?</p>`, hints: [String.raw`Chain rule: the outer slope is $-\frac{1}{1-\sigma(x)}$, the inner slope is $-\sigma'(x)$.`, String.raw`Use $\sigma' = \sigma(1-\sigma)$. A lot cancels.`], a: String.raw`<p>$g'(x) = -\frac{1}{1-\sigma(x)}\cdot\big(-\sigma(x)(1-\sigma(x))\big) = \sigma(x)$.</p><p>$g''(x) = \sigma(x)(1-\sigma(x)) = \frac{e^{-x}}{(1+e^{-x})^2} > 0$ for every $x$. So $g$ is strictly convex.</p><p>It is the same second derivative as for $-\ln\sigma(x)$. Your result may look different, for example $\frac{e^{-3x}}{(e^{-x}+e^{-2x})^2}$. Divide the top and the bottom by $e^{-2x}$ and you get the same.</p>` },
   ],
   quiz: [
     { q: String.raw`What is the derivative of $\sigma(x)$?`, o: [String.raw`$\sigma(x)(1-\sigma(x))$`, String.raw`$1-\sigma(x)^2$`, String.raw`$\sigma(x)$`, String.raw`$e^{-x}$`], why: String.raw`$1-\tanh(x)^2$ belongs to tanh. Do not mix them up.` },
@@ -184,7 +236,7 @@ $$\|x\|_1 = \sum_i |x_i| \qquad \|x\|_2 = \sqrt{\sum_i x_i^2}$$
     { q: String.raw`Derivative of $(2x+1)^3$?`, o: [String.raw`$6(2x+1)^2$`, String.raw`$3(2x+1)^2$`, String.raw`$2(2x+1)^3$`, String.raw`$6x^2$`], why: 'Outer slope 3u², inner slope 2. If you forget the inner slope, you get only 3(2x+1)².' },
     { q: 'The Hessian at a critical point has eigenvalues 3 and −1. What is the point?', o: ['A saddle point', 'A local minimum', 'A local maximum', 'Not enough information'], why: 'Mixed signs mean indefinite: up in one direction, down in another.' },
     { q: String.raw`$f'(a) = 0$ and $f''(a) < 0$. What is at $a$?`, o: ['A local maximum', 'A local minimum', 'A saddle point', 'Nothing special'], why: 'The graph is flat and bends downwards, like the top of a hill.' },
-    { q: String.raw`Derivative of $e^{-x^2}$?`, o: [String.raw`$-2x\,e^{-x^2}$`, String.raw`$e^{-x^2}$`, String.raw`$-x^2e^{-x^2-1}$`, String.raw`$e^{-2x}$`], why: 'The outer function e stays, times the inner slope −2x.' },
+    { q: String.raw`Derivative of $e^{-2x^2}$?`, o: [String.raw`$-4x\,e^{-2x^2}$`, String.raw`$e^{-2x^2}$`, String.raw`$-2x^2e^{-2x^2-1}$`, String.raw`$e^{-4x}$`], why: 'The outer function e stays, times the inner slope −4x.' },
     { q: 'Which function is convex but not strictly convex?', o: [String.raw`$|x|$`, String.raw`$x^2$`, String.raw`$e^x$`, String.raw`$\sin x$`], why: 'The absolute value has straight parts, so the connecting line can lie on the graph. The sine is not convex at all.' },
     { q: String.raw`What is $\|(1,-2,2)\|_2$?`, o: ['3', '5', '1', '9'], why: String.raw`$\sqrt{1+4+4} = 3$. The L1 norm is 5.` },
     { q: String.raw`$f$ and $g$ are convex. Which function is NOT always convex?`, o: [String.raw`$f - g$`, String.raw`$f + g$`, String.raw`$\max(f, g)$`, String.raw`$f(2x+1)$`], why: String.raw`Example: $f(x) = 0$ and $g(x) = x^2$ give $-x^2$, which bends downwards.` },

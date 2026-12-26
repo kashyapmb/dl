@@ -3,7 +3,7 @@
 (function (DL) {
   const R = String.raw;
   DL.mock([
-    { title: 'Neurons and logic gates', parts: [
+    { title: 'Neurons and logic gates', lesson: '01', parts: [
       ['Explain in one sentence each how artificial intelligence, machine learning and deep learning are related.', 3,
         '<p>AI is the large field: machines that do tasks which need intelligence. Machine learning is a part of AI: the machine learns from data instead of fixed rules. Deep learning is a part of machine learning: it uses neural networks with many layers.</p>'],
       [R`A neuron has $w = (1, 1)^T$, $b = -1.5$ and a step activation (output 1 if $z \ge 0$, else 0). Calculate the output for all four pairs of inputs from $\{0,1\}$. Which logical operation is it?`, 4,
@@ -13,7 +13,7 @@
       ['Build a network of step neurons that calculates XOR. Give all weights and biases and check all four pairs of inputs.', 6,
         R`<p>One possible solution: XOR = OR and NAND.</p><p>Hidden neuron 1 (OR): $w = (1,1)$, $b = -0.5$. Hidden neuron 2 (NAND): $w = (-1,-1)$, $b = 1.5$. Output (AND): $w = (1,1)$, $b = -1.5$.</p><div class="table"><table><tr><th>$x_1, x_2$</th><th>OR</th><th>NAND</th><th>Output</th></tr><tr><td>0, 0</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0, 1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1, 0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>1, 1</td><td>1</td><td>0</td><td>0</td></tr></table></div><p>Points: 1.5 for each neuron, 1.5 for the check.</p>`],
     ] },
-    { title: 'Mathematical foundations', parts: [
+    { title: 'Mathematical foundations', lesson: '03', parts: [
       [R`Calculate the derivative of $f(x) = \ln(1+e^x)$ and simplify it. Which well-known function is it?`, 3,
         R`<p>Chain rule: $f'(x) = \frac{e^x}{1+e^x} = \frac{1}{1+e^{-x}} = \sigma(x)$, the sigmoid function.</p>`],
       [R`$g(x_1,x_2) = x_1^2 + 2x_2^2 - 4x_1x_2$. Calculate the gradient and show that $(0,0)$ is a critical point.`, 4,
@@ -25,7 +25,7 @@
       ['Why is a convex loss useful for training?', 2,
         '<p>Every local minimum is a global minimum. Gradient descent cannot get stuck in a wrong valley.</p>'],
     ] },
-    { title: 'Softmax regression', parts: [
+    { title: 'Softmax regression', lesson: '04-2', parts: [
       [R`A softmax model gives the scores $z = (2, 0, 1)^T$. Calculate the probabilities. ($e^2 = 7.389$, $e^1 = 2.718$)`, 4,
         R`<p>Sum $= 7.389+1+2.718 = 11.107$. $\hat y = (0.665,\; 0.090,\; 0.245)^T$.</p>`],
       [R`The first class is correct. Calculate the cross-entropy loss and $\frac{\partial L}{\partial z}$. ($\ln 0.665 = -0.408$)`, 4,
@@ -37,7 +37,7 @@
       ['Why does your function subtract the maximum, and why does this not change the result?', 2,
         R`<p>Without it, $e^{1000}$ is too large for the computer (overflow). Subtracting the same number $c$ multiplies the numerator and the denominator by $e^{-c}$, and this factor cancels.</p>`],
     ] },
-    { title: 'Forward and backward propagation', intro: R`<p>A regression network has 2 inputs, 2 hidden neurons (ReLU) and 1 output (identity). $L = \frac12(\hat y-y)^2$.</p>$$x = [[1\\3]],\; W^{(1)} = [[0.2&0.4\\0.1&-0.3]],\; b^{(1)} = [[0.5\\0.1]]$$ $$W^{(2)} = [[0.5\\0.8]],\; b^{(2)} = 0.5,\; y = 2$$`, parts: [
+    { title: 'Forward and backward propagation', lesson: '05', intro: R`<p>A regression network has 2 inputs, 2 hidden neurons (ReLU) and 1 output (identity). $L = \frac12(\hat y-y)^2$.</p>$$x = [[1\\3]],\quad W^{(1)} = [[0.2&0.4\\0.1&-0.3]],\quad b^{(1)} = [[0.5\\0.1]]$$ $$W^{(2)} = [[0.5\\0.8]],\quad b^{(2)} = 0.5,\quad y = 2$$`, parts: [
       ['How many parameters does the network have?', 2, R`<p>$(2\cdot2+2)+(2\cdot1+1) = 9$.</p>`],
       ['Calculate the forward pass and the loss.', 4,
         R`<p>$z^{(1)} = [[0.2+0.3+0.5\\0.4-0.9+0.1]] = [[1.0\\-0.4]]$, $h = [[1.0\\0]]$, $\hat y = 0.5+0+0.5 = 1.0$, $L = \frac12(1-2)^2 = 0.5$.</p>`],
@@ -47,7 +47,7 @@
       ['Why do some weights not change in this step?', 2,
         R`<p>The second hidden neuron has a negative $z$. ReLU gives the output 0 and the slope 0. So its incoming weights get no error, and its outgoing weight gets the input 0.</p>`],
     ] },
-    { title: 'Optimisation', parts: [
+    { title: 'Optimisation', lesson: '06', parts: [
       ['6,000 samples, batch size 50, 5 epochs. How many weight updates are made?', 2, R`<p>$6000/50 = 120$ per epoch, $120\cdot5 = 600$ in total.</p>`],
       ['Compare batch gradient descent, mini-batch gradient descent and SGD (batch size 1): memory, noise and updates per epoch.', 4,
         R`<p>With $m$ samples and batch size $b$:</p><ul><li><b>Batch:</b> high memory, smooth path, 1 update per epoch.</li><li><b>Mini-batch:</b> memory for $b$ samples, a little noise, $\lceil m/b\rceil$ updates per epoch. It uses the GPU well.</li><li><b>SGD:</b> very low memory, very noisy path, $m$ updates per epoch.</li></ul>`],
@@ -58,7 +58,7 @@
       ['The gradient of a mini-batch is only an estimate. Why is this acceptable?', 2,
         '<p>On average it points in the correct direction, and many cheap steps bring us further than one exact step. The noise can even help to leave a saddle point or a bad local minimum.</p>'],
     ] },
-    { title: 'Convolutional networks', intro: R`<p>The input is an RGB image with $32\times32$ pixels. The first layer has 20 filters of size $5\times5$, stride 1, no padding. Then comes max pooling $2\times2$ with stride 2.</p>`, parts: [
+    { title: 'Convolutional networks', lesson: '08-1', intro: R`<p>The input is an RGB image with $32\times32$ pixels. The first layer has 20 filters of size $5\times5$, stride 1, no padding. Then comes max pooling $2\times2$ with stride 2.</p>`, parts: [
       ['Give the output shape after each of the two layers.', 4, R`<p>Convolution: $32-5+1 = 28$, so $28\times28\times20$. Pooling: $14\times14\times20$.</p>`],
       ['How many parameters does each of the two layers have?', 4, R`<p>Convolution: $5\cdot5\cdot3\cdot20+20 = 1520$. Pooling: 0.</p>`],
       ['How many parameters would a fully connected layer with 100 neurons need for the same input? Name two reasons why a CNN is better for images.', 4,
@@ -68,7 +68,7 @@
     ] },
   ]);
   DL.mock([
-    { title: 'Quality of a classifier', intro: '<p>A camera system looks for broken parts. In a test with 200 parts it reports 20 parts as broken. 15 of them are really broken. In total, 25 parts are broken.</p>', parts: [
+    { title: 'Quality of a classifier', lesson: '02', intro: '<p>A camera system looks for broken parts. In a test with 200 parts it reports 20 parts as broken. 15 of them are really broken. In total, 25 parts are broken.</p>', parts: [
       ['Fill in TP, FP, FN and TN.', 4, '<p>TP = 15, FP = 5, FN = 10, TN = 170.</p>'],
       ['Calculate accuracy, precision, recall and F1.', 4, R`<p>Accuracy $= 185/200 = 0.925$. Precision $= 15/20 = 0.75$. Recall $= 15/25 = 0.60$. $F_1 = \frac{2\cdot0.75\cdot0.60}{0.75+0.60} = 0.667$.</p>`],
       ['A colleague says: "The accuracy is over 90%, so the system is good." What do you answer?', 3,
@@ -78,7 +78,7 @@
       ['Explain the difference between the validation set and the test set.', 2,
         '<p>The validation set is used many times during development to choose hyperparameters. The test set is used once at the end to estimate the performance on new data.</p>'],
     ] },
-    { title: 'Linear regression', intro: R`<p>Three points are given: $(0,1), (1,3), (2,4)$. The model is $\hat y = \theta_0+\theta_1x$ and the loss is $L = \frac{1}{2m}\|X\theta-y\|^2$.</p>`, parts: [
+    { title: 'Linear regression', lesson: '04-1', intro: R`<p>Three points are given: $(0,1), (1,3), (2,4)$. The model is $\hat y = \theta_0+\theta_1x$ and the loss is $L = \frac{1}{2m}\|X\theta-y\|^2$.</p>`, parts: [
       [R`Write down $X$ (with a column of ones) and $y$.`, 2, R`<p>$X = [[1&0\\1&1\\1&2]]$, $y = [[1\\3\\4]]$.</p>`],
       [R`Calculate the best $\theta$ with the normal equations.`, 5,
         R`<p>$X^TX = [[3&3\\3&5]]$, $X^Ty = [[8\\11]]$, $\det = 15-9 = 6$.</p><p>$\theta = \frac16[[5&-3\\-3&3]][[8\\11]] = \frac16[[7\\9]] = [[1.167\\1.5]]$.</p>`],
@@ -89,7 +89,7 @@
       ['When is gradient descent better than the normal equations?', 2,
         R`<p>With very many features, because inverting $X^TX$ becomes slow and needs much memory. Also when a model has no direct solution, for example logistic regression.</p>`],
     ] },
-    { title: 'Design of a multi-layer perceptron', intro: '<p>A network has 5 inputs, two hidden layers with 16 and 8 neurons, and 3 outputs.</p>', parts: [
+    { title: 'Design of a multi-layer perceptron', lesson: '05', intro: '<p>A network has 5 inputs, two hidden layers with 16 and 8 neurons, and 3 outputs.</p>', parts: [
       ['Give the shape of every weight matrix and every bias vector.', 3,
         R`<p>With "inputs × neurons": $W^{(1)}: 5\times16$, $W^{(2)}: 16\times8$, $W^{(3)}: 8\times3$. The biases have 16, 8 and 3 entries.</p>`],
       ['How many parameters does the network have?', 3, R`<p>$(80+16)+(128+8)+(24+3) = 96+136+27 = 259$.</p>`],
@@ -100,7 +100,7 @@
       ['Name one advantage and one disadvantage of ReLU compared with the sigmoid function in hidden layers.', 2,
         R`<p>Advantage: the slope is 1 for $z>0$, so gradients do not shrink (and it is fast). Disadvantage: for $z<0$ the slope is 0, so a neuron can "die" and never learn again.</p>`],
     ] },
-    { title: 'Initialisation and batch normalisation', parts: [
+    { title: 'Initialisation and batch normalisation', lesson: '07-1', parts: [
       ['Why must the weights not all start with the same value?', 2,
         '<p>All neurons of a layer would calculate the same output and get the same gradient. They would stay identical forever (symmetry).</p>'],
       ['A ReLU layer has 50 inputs and 100 neurons. Name a suitable initialisation and calculate the variance and the standard deviation.', 3,
@@ -108,15 +108,15 @@
       ['A network has 8 layers with sigmoid functions. Look only at the slopes: how large can their product be at most? What does this mean for training?', 3,
         R`<p>Each slope is at most 0.25, so the product is at most $0.25^8 \approx 0.000015$. The gradient vanishes: the first layers learn almost nothing.</p>`],
       [R`One neuron has the values $z = (1, 3, 5, 7)$ in a mini-batch. Apply batch normalisation with $\gamma = 2$ and $\beta = 1$. ($\varepsilon = 0$, $\sqrt5 = 2.236$)`, 5,
-        R`<p>$\mu = 4$, $\sigma^2 = \frac{9+1+1+9}{4} = 5$, $\sigma = 2.236$.</p><p>Normalised: $(-1.342,\; -0.447,\; 0.447,\; 1.342)$. With $\gamma$ and $\beta$: $(-1.683,\; 0.106,\; 1.894,\; 3.683)$.</p>`],
+        R`<p>$\mu = 4$, $\sigma^2 = \frac{9+1+1+9}{4} = 5$, $\sigma = 2.236$.</p><p>Normalised: $(-1.342,\; -0.447,\; 0.447,\; 1.342)$. With $\gamma$ and $\beta$: $(-1.683,\; 0.106,\; 1.894,\; 3.683)$ ($-1.684$ and $3.684$ with the rounded numbers are also correct).</p>`],
       ['What does batch normalisation use at test time instead of the mean and variance of the batch?', 2,
         '<p>Running averages of the mean and the variance that were collected during training.</p>'],
     ] },
-    { title: 'Recurrent networks', intro: R`<p>A simple RNN has $h_t = \tanh(W_{hh}h_{t-1}+W_{xh}x_t+b_h)$.</p>`, parts: [
+    { title: 'Recurrent networks', lesson: '08-2', intro: R`<p>A simple RNN has $h_t = \tanh(W_{hh}h_{t-1}+W_{xh}x_t+b_h)$.</p>`, parts: [
       ['Explain what each part of the formula means. Which parts are the same at every time step?', 3,
-        R`<p>$x_t$ is the input at time $t$, $h_{t-1}$ is the memory of the past, $h_t$ is the new memory. The weights $W_{hh}$, $W_{xh}$ and the bias $b_h$ are the same at every step.</p>`],
-      [R`$W_{hh} = 0.5$, $W_{xh} = 1$, $b_h = 0$, $h_0 = 0$ and the inputs are $1, 0, 1$. Calculate $h_1$, $h_2$ and $h_3$. ($\tanh 1 = 0.762$, $\tanh 0.381 = 0.363$, $\tanh 1.182 = 0.828$)`, 5,
-        R`<p>$h_1 = \tanh(1) = 0.762$<br>$h_2 = \tanh(0.5\cdot0.762) = \tanh(0.381) = 0.363$<br>$h_3 = \tanh(0.5\cdot0.363+1) = \tanh(1.182) = 0.828$</p>`],
+        R`<p>$x_t$ is the input at time $t$, $h_{t-1}$ is the memory of the past, $h_t$ is the new memory. $W_{xh}$ weights the input, $W_{hh}$ weights the old memory, and $b_h$ is the bias. $\tanh$ is the activation function: it keeps the values between $-1$ and $1$.</p><p>The weights $W_{hh}$, $W_{xh}$ and the bias $b_h$ are the same at every step.</p>`],
+      [R`$W_{hh} = 0.5$, $W_{xh} = 1$, $b_h = 0$, $h_0 = 0$ and the inputs are $1, 0, 1$. Calculate $h_1$, $h_2$ and $h_3$. ($\tanh 1 = 0.762$, $\tanh 0.381 = 0.364$, $\tanh 1.182 = 0.828$)`, 5,
+        R`<p>$h_1 = \tanh(1) = 0.762$<br>$h_2 = \tanh(0.5\cdot0.762) = \tanh(0.381) = 0.364$ (0.363 without rounding)<br>$h_3 = \tanh(0.5\cdot0.364+1) = \tanh(1.182) = 0.828$</p>`],
       ['Another RNN has inputs of size 8, a hidden state of size 16 and 4 outputs. How many parameters does it have (with biases)?', 3,
         R`<p>Hidden state: $8\cdot16+16\cdot16+16 = 400$. Output: $16\cdot4+4 = 68$. Total: 468.</p>`],
       ['Why do simple RNNs forget long sequences?', 2,
@@ -124,7 +124,7 @@
       ['How does the number of parameters change if the sequence is twice as long? Explain.', 2,
         '<p>It does not change. The same weights are used at every time step.</p>'],
     ] },
-    { title: 'Attention', parts: [
+    { title: 'Attention', lesson: '08-3', parts: [
       [R`Write down the formula of scaled dot-product attention. Explain $Q$, $K$ and $V$, and why we divide by $\sqrt{d_k}$.`, 5,
         R`<p>$\text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$. $Q$ (query): what I look for. $K$ (key): what each element offers for comparison. $V$ (value): the content that is mixed.</p><p>With long vectors the dot products become large. Then softmax gives almost only 0 and 1, and its gradient is very small. The division keeps the scores in a good range.</p>`],
       [R`Query $q = (1,0)$, keys $k_1 = (1,0)$ and $k_2 = (0,1)$, values $v_1 = (10,0)$ and $v_2 = (0,10)$. Calculate the scaled scores, the weights and the output. ($e^{0.707} = 2.028$)`, 5,

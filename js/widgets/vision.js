@@ -109,7 +109,7 @@
     { x: 74, y: 62, w: 18, h: 92, t: '64² × 128', say: 'Max pooling halves the size, and the number of channels doubles. The network sees larger parts of the image.' },
     { x: 138, y: 118, w: 26, h: 62, t: '32² × 256', say: 'Smaller again. The network now knows better what is there, but less exactly where it is.' },
     { x: 216, y: 176, w: 44, h: 36, t: '16² × 512', say: 'The bottleneck: only 16 × 16 places, but 512 channels. It knows what is in the image. The exact borders are lost.' },
-    { x: 312, y: 118, w: 26, h: 62, t: '32² × 256', from: 2, say: 'The decoder makes the map larger again (up-convolution). The skip connection adds the encoder map of the same size, so details come back.' },
+    { x: 312, y: 118, w: 26, h: 62, t: '32² × 256', from: 2, say: 'The decoder makes the map larger again (up-convolution). The skip connection puts the encoder map of the same size next to it as extra channels, so details come back.' },
     { x: 384, y: 62, w: 18, h: 92, t: '64² × 128', from: 1, say: 'Again twice as large, and again a skip connection from the same height of the "U".' },
     { x: 450, y: 14, w: 12, h: 128, t: '128² × 64', from: 0, say: 'Back to the full size. The last skip connection brings the finest details. A 1 × 1 convolution then gives one score for each class and each pixel: the mask.' },
   ];
